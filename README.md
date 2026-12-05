@@ -4,6 +4,15 @@ WebGuard es una solución académica de protección frente a amenazas de navegac
 
 > **Alcance académico.** No es un producto comercial ni sustituye soluciones profesionales de seguridad. La detección se basa en heurísticas sobre URL, estructura de página, formularios y listas de dominios.
 
+## Demo pública
+
+- Centro de control: <https://playonline-security.github.io/webguard/>
+- Prototipo interactivo: <https://playonline-security.github.io/webguard/prototype/>
+- API: <https://webguard-api-hw8o.onrender.com>
+- Estado de la API: <https://webguard-api-hw8o.onrender.com/api/health>
+
+La API usa el plan gratuito de Render y puede tardar unos segundos en responder tras un periodo de inactividad. El token administrativo no se publica: el dashboard lo solicita al realizar una escritura. El token de ingesta de la extensión se entrega por un canal privado y se configura en la página de opciones.
+
 ## Componentes
 
 | Componente | Tecnología | Función |
@@ -106,14 +115,14 @@ Las pruebas de aceptación y el laboratorio de escenarios están en `tests/`. Co
 
 ## Publicación
 
-El repositorio está preparado para publicar dos aplicaciones en GitHub Pages:
+GitHub Pages publica dos aplicaciones:
 
 - Centro de control: `https://playonline-security.github.io/webguard/`
 - Prototipo: `https://playonline-security.github.io/webguard/prototype/`
 
-El workflow `.github/workflows/deploy-pages.yml` construye ambas aplicaciones y genera un fallback común para rutas internas. Antes de publicar, configura la variable de repositorio `WEBGUARD_API_BASE_URL` con la URL pública de la API.
+El workflow `.github/workflows/deploy-pages.yml` construye ambas aplicaciones y genera un fallback común para rutas internas. La variable de repositorio `WEBGUARD_API_BASE_URL` contiene la URL pública de la API.
 
-La API se prepara para Render con PostgreSQL en Neon mediante `render.yaml` y `backend/Dockerfile`. El despliegue real requiere configurar secretos y no forma parte de la preparación local.
+La API está desplegada en Render con PostgreSQL en Neon mediante `render.yaml` y `backend/Dockerfile`. Las migraciones Alembic se ejecutan al iniciar el contenedor. Los secretos de producción se configuran únicamente en Render.
 
 ## Documentación
 
