@@ -30,6 +30,15 @@ jobs:
       - name: Install dashboard dependencies
         run: npm ci
 
+      - name: Validate API URL
+        env:
+          API_URL: ${{ vars.WEBGUARD_API_BASE_URL }}
+        run: |
+          if [ -z "$API_URL" ]; then
+            echo "::error::Configura la variable de repositorio WEBGUARD_API_BASE_URL antes de publicar."
+            exit 1
+          fi
+
       - name: Lint dashboard
         run: npm run lint
 

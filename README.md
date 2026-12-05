@@ -111,7 +111,7 @@ El repositorio está preparado para publicar dos aplicaciones en GitHub Pages:
 - Centro de control: `https://playonline-security.github.io/webguard/`
 - Prototipo: `https://playonline-security.github.io/webguard/prototype/`
 
-El workflow `.github/workflows/deploy-pages.yml` construye ambas aplicaciones y genera un fallback común para rutas internas.
+El workflow `.github/workflows/deploy-pages.yml` construye ambas aplicaciones y genera un fallback común para rutas internas. Antes de publicar, configura la variable de repositorio `WEBGUARD_API_BASE_URL` con la URL pública de la API.
 
 La API se prepara para Render con PostgreSQL en Neon mediante `render.yaml` y `backend/Dockerfile`. El despliegue real requiere configurar secretos y no forma parte de la preparación local.
 
