@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: webguard-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /api/health
+    autoDeploy: false
+    envVars:
+      - key: ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: CORS_ORIGINS
+        value: https://playonline-security.github.io
+      - key: AUTH_REQUIRED
+        value: "true"
+      - key: DASHBOARD_ADMIN_TOKEN
+        sync: false
+      - key: EXTENSION_INGEST_TOKEN
+        sync: false
+      - key: RATE_LIMIT_ENABLED
+        value: "true"
+      - key: FORWARDED_ALLOW_IPS
+        value: "*"

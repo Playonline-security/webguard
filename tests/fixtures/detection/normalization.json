@@ -1,0 +1,13 @@
+{
+  "domains": [
+    { "input": " HTTPS://Example.COM.:443/path ", "expected": "example.com" },
+    { "input": "shop.example.com.co", "expected": "shop.example.com.co" },
+    { "input": "xn--mnchen-3ya.test", "expected": "xn--mnchen-3ya.test" },
+    { "input": "Example.TEST.", "expected": "example.test" }
+  ],
+  "paths": [
+    { "input": "/a/token=abc", "redacted": true },
+    { "input": "/user/a@b.com", "redacted": true },
+    { "input": "/a/%C3%B1", "redacted": false }
+  ]
+}

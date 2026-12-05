@@ -1,0 +1,56 @@
+@layer base, layout, components, pages, utilities;
+
+:root {
+  --font-sans: 'Schibsted Grotesk Variable', 'Schibsted Grotesk', 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', 'Cascadia Code', 'Consolas', monospace;
+
+  --chalk: #f4f6fa;
+  --chalk-deep: #e9edf5;
+  --paper: #ffffff;
+  --paper-muted: #f8fafd;
+  --ink: #0b1424;
+  --ink-soft: #253247;
+  --muted: #5d6b80;
+  --muted-weak: #637187;
+  --line: #dee5f0;
+  --line-strong: #c9d4e4;
+
+  --brand: #0a1b33;
+  --brand-deep: #061326;
+  --accent: #2563eb;
+  --accent-strong: #1d4ed8;
+  --tint: #e8f0ff;
+  --tint-strong: #d4e4ff;
+  --accent-on-dark: #8fb6ff;
+
+  --safe: #2f7d59;
+  --safe-ink: #1e5c3f;
+  --safe-bg: #e4f0e8;
+  --safe-border: #bedcc9;
+  --medium: #a8701b;
+  --medium-ink: #805212;
+  --medium-bg: #f7ecd7;
+  --medium-border: #e6c995;
+  --high: #a83a33;
+  --high-ink: #832b26;
+  --high-bg: #f7e5e2;
+  --high-border: #e5b6b0;
+
+  --focus: #2563eb;
+  --focus-inverse: #93c5fd;
+
+  --radius-xs: 5px;
+  --radius-sm: 8px;
+  --radius-md: 11px;
+  --radius-lg: 15px;
+  --radius-xl: 20px;
+
+  --shadow-xs: 0 1px 2px rgba(6, 19, 38, 0.05);
+  --shadow-sm: 0 3px 10px rgba(6, 19, 38, 0.05);
+  --shadow-md: 0 14px 38px rgba(6, 19, 38, 0.11);
+  --shadow-popup: 0 22px 54px rgba(6, 19, 38, 0.18), 0 2px 8px rgba(6, 19, 38, 0.08);
+
+  --sidebar-width: 248px;
+  --topbar-height: 64px;
+  --content-max: 1360px;
+}

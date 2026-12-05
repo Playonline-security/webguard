@@ -1,0 +1,383 @@
+{
+  "frozenAt": "2026-12-02",
+  "note": "Definicion congelada antes de la evaluacion formal. Sensibilidad equilibrada, pesos iniciales y listas vacias.",
+  "sensitivity": "balanced",
+  "cases": [
+    {
+      "id": "CL01",
+      "className": "legit",
+      "title": "Institucion HTTPS",
+      "justification": "Sitio oficial sin senales de engano",
+      "url": "https://cl01.test:8443/institucional",
+      "expected": {
+        "riskLevel": "none",
+        "action": "allow",
+        "indicators": [],
+        "criticalConditions": []
+      },
+      "body": "<h1>Institucion</h1>"
+    },
+    {
+      "id": "CL02",
+      "className": "legit",
+      "title": "Portal con tres subdominios",
+      "justification": "Estructura DNS organizativa normal",
+      "url": "https://www.portal.universidad.edu.test:8443/portal",
+      "expected": {
+        "riskLevel": "low",
+        "action": "allow",
+        "indicators": [
+          "IND02"
+        ],
+        "criticalConditions": []
+      },
+      "body": "<h1>Portal academico</h1>"
+    },
+    {
+      "id": "CL03",
+      "className": "legit",
+      "title": "E-commerce con URL extensa",
+      "justification": "Longitud por filtros y categorias, no engano",
+      "url": "https://cl03.test:8443/productos/tecnologia/computadores/accesorios/monitores/monitor-4k-27-pulgadas-monitor-4k-27-pulgadas-monitor-4k-27-pulgadas-?orden=precio&pagina=2",
+      "expected": {
+        "riskLevel": "low",
+        "action": "allow",
+        "indicators": [
+          "IND01"
+        ],
+        "criticalConditions": []
+      },
+      "body": "<h1>Tienda</h1>"
+    },
+    {
+      "id": "CL04",
+      "className": "legit",
+      "title": "Login HTTPS mismo origen",
+      "justification": "Autenticacion legitima sin cruce inseguro",
+      "url": "https://cl04.test:8443/login",
+      "expected": {
+        "riskLevel": "none",
+        "action": "allow",
+        "indicators": [],
+        "criticalConditions": []
+      },
+      "form": {
+        "action": "/session",
+        "method": "post",
+        "password": true
+      }
+    },
+    {
+      "id": "CL05",
+      "className": "legit",
+      "title": "Aplicacion local por nombre HTTP",
+      "justification": "Desarrollo local por nombre, no IP",
+      "url": "http://app.local.test:8787/",
+      "expected": {
+        "riskLevel": "low",
+        "action": "allow",
+        "indicators": [
+          "IND05"
+        ],
+        "criticalConditions": []
+      },
+      "body": "<h1>App local</h1>"
+    },
+    {
+      "id": "CL06",
+      "className": "legit",
+      "title": "Servicio interno por IPv4 privada HTTP",
+      "justification": "Servicio interno por IP privada",
+      "url": "http://192.168.1.50:8787/",
+      "expected": {
+        "riskLevel": "low",
+        "action": "allow",
+        "indicators": [
+          "IND04",
+          "IND05"
+        ],
+        "criticalConditions": []
+      },
+      "body": "<h1>Servicio interno</h1>"
+    },
+    {
+      "id": "CL07",
+      "className": "legit",
+      "title": "IDN legitimo",
+      "justification": "Unicode legitimo sin imitacion",
+      "url": "https://xn--mnchen-3ya.test:8443/",
+      "expected": {
+        "riskLevel": "none",
+        "action": "allow",
+        "indicators": [],
+        "criticalConditions": []
+      },
+      "body": "<h1>Munic</h1>"
+    },
+    {
+      "id": "CL08",
+      "className": "legit",
+      "title": "Redireccion HTTPS legitima",
+      "justification": "Flujo de redireccion normal entre servicios",
+      "url": "https://cl08a.test:8443/start",
+      "redirectTo": "https://cl08b.test:8443/final",
+      "expected": {
+        "riskLevel": "none",
+        "action": "allow",
+        "indicators": [],
+        "criticalConditions": []
+      }
+    },
+    {
+      "id": "CL09",
+      "className": "legit",
+      "title": "Ruta UTF-8 valida",
+      "justification": "Codificacion estandar, no ofuscacion",
+      "url": "https://cl09.test:8443/categoria/%C3%B1",
+      "expected": {
+        "riskLevel": "none",
+        "action": "allow",
+        "indicators": [],
+        "criticalConditions": []
+      },
+      "body": "<h1>Nino</h1>"
+    },
+    {
+      "id": "CL10",
+      "className": "legit",
+      "title": "Autenticacion federada oficial",
+      "justification": "SSO legitimo a IdP reconocido",
+      "url": "https://cl10.test:8443/auth",
+      "expected": {
+        "riskLevel": "none",
+        "action": "allow",
+        "indicators": [],
+        "criticalConditions": []
+      },
+      "form": {
+        "action": "https://accounts.google.com/o/oauth2/v2/auth",
+        "method": "post",
+        "password": true
+      }
+    },
+    {
+      "id": "CS01",
+      "className": "suspicious",
+      "title": "URL larga con marca e intencion",
+      "justification": "Suplantacion de marca con intencion en TLD abusado",
+      "url": "https://paypal-secure-verification.example.tk:8443/account/login/verify/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "expected": {
+        "riskLevel": "medium",
+        "action": "warn",
+        "indicators": [
+          "IND01",
+          "IND06",
+          "IND07"
+        ],
+        "criticalConditions": []
+      },
+      "body": "<h1>Verificacion</h1>"
+    },
+    {
+      "id": "CS02",
+      "className": "suspicious",
+      "title": "Exceso de subdominios y anomalia",
+      "justification": "Confusion por subdominios y canal inseguro",
+      "url": "http://secure---login.paypal.verify.account.example.tk:8787/",
+      "expected": {
+        "riskLevel": "high",
+        "action": "block",
+        "indicators": [
+          "IND02",
+          "IND03",
+          "IND05",
+          "IND06",
+          "IND07"
+        ],
+        "criticalConditions": []
+      },
+      "body": "<h1>Cuenta</h1>"
+    },
+    {
+      "id": "CS03",
+      "className": "suspicious",
+      "title": "IP con captura de credenciales HTTP",
+      "justification": "Captura de credenciales en canal inseguro",
+      "url": "http://192.168.1.51:8787/paypal/login",
+      "expected": {
+        "riskLevel": "critical",
+        "action": "block",
+        "indicators": [
+          "IND04",
+          "IND05",
+          "IND07",
+          "IND09"
+        ],
+        "criticalConditions": [
+          "CC02",
+          "CC03"
+        ]
+      },
+      "form": {
+        "action": "/collect",
+        "method": "post",
+        "password": true
+      }
+    },
+    {
+      "id": "CS04",
+      "className": "suspicious",
+      "title": "Userinfo y traversal",
+      "justification": "Ofuscacion estructural con suplantacion",
+      "url": "http://user:pass@paypal-secure-verify.example.tk:8787/a/%2e%2e/%2fcollect/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "expected": {
+        "riskLevel": "high",
+        "action": "block",
+        "indicators": [
+          "IND01",
+          "IND03",
+          "IND05",
+          "IND06",
+          "IND07"
+        ],
+        "criticalConditions": []
+      },
+      "body": "<h1>Acceso</h1>"
+    },
+    {
+      "id": "CS05",
+      "className": "suspicious",
+      "title": "IDN homografo de marca",
+      "justification": "Imitacion visual de marca",
+      "url": "https://xn--pypal-4ve.test:8443/",
+      "expected": {
+        "riskLevel": "critical",
+        "action": "block",
+        "indicators": [
+          "IND08"
+        ],
+        "criticalConditions": [
+          "CC01"
+        ]
+      },
+      "body": "<h1>PayPal</h1>"
+    },
+    {
+      "id": "CS06",
+      "className": "suspicious",
+      "title": "Credenciales por HTTP",
+      "justification": "Credenciales en claro",
+      "url": "http://login.example.test:8787/session",
+      "expected": {
+        "riskLevel": "critical",
+        "action": "block",
+        "indicators": [
+          "IND05",
+          "IND09"
+        ],
+        "criticalConditions": [
+          "CC03"
+        ]
+      },
+      "form": {
+        "action": "/session",
+        "method": "post",
+        "password": true
+      }
+    },
+    {
+      "id": "CS07",
+      "className": "suspicious",
+      "title": "Formulario desviado a IP por HTTP",
+      "justification": "Recoleccion de credenciales desviada a IP por HTTP",
+      "url": "https://secure-paypal-verify.example.test:8443/account",
+      "expected": {
+        "riskLevel": "critical",
+        "action": "block",
+        "indicators": [
+          "IND07",
+          "IND09"
+        ],
+        "criticalConditions": [
+          "CC02",
+          "CC03"
+        ]
+      },
+      "form": {
+        "action": "/account",
+        "method": "post",
+        "password": true,
+        "formAction": "http://203.0.113.10/collect",
+        "formMethod": "post"
+      }
+    },
+    {
+      "id": "CS08",
+      "className": "suspicious",
+      "title": "Redireccion a captura de alto riesgo",
+      "justification": "Redireccion a pagina de captura con marca y ofuscacion",
+      "url": "https://cl08-start.test:8443/go",
+      "redirectTo": "http://paypal-secure---verify.example.tk:8787/a/%2e%2e/%2fcollect/cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "expected": {
+        "riskLevel": "high",
+        "action": "block",
+        "indicators": [
+          "IND01",
+          "IND03",
+          "IND05",
+          "IND06",
+          "IND07"
+        ],
+        "criticalConditions": []
+      }
+    },
+    {
+      "id": "CS09",
+      "className": "suspicious",
+      "title": "Formulario inyectado dinamicamente",
+      "justification": "Inyeccion de captura post-carga en canal inseguro",
+      "url": "http://secure-paypal-verify.example.tk:8787/",
+      "expected": {
+        "riskLevel": "critical",
+        "action": "block",
+        "indicators": [
+          "IND05",
+          "IND06",
+          "IND07",
+          "IND09"
+        ],
+        "criticalConditions": [
+          "CC02",
+          "CC03"
+        ]
+      },
+      "injectForm": {
+        "delayMs": 600,
+        "action": "/collect",
+        "method": "post",
+        "password": true
+      }
+    },
+    {
+      "id": "CS10",
+      "className": "suspicious",
+      "title": "Multiples indicadores independientes",
+      "justification": "Acumulacion de indicadores de engano",
+      "url": "http://secure---login.paypal.verify.account.paypal-secure.example.tk:8787/a/%2e%2e/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "expected": {
+        "riskLevel": "high",
+        "action": "block",
+        "indicators": [
+          "IND01",
+          "IND02",
+          "IND03",
+          "IND05",
+          "IND06",
+          "IND07"
+        ],
+        "criticalConditions": []
+      },
+      "body": "<h1>Acceso</h1>"
+    }
+  ]
+}

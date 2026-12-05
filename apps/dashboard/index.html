@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0a1b33" />
+    <meta
+      name="description"
+      content="WebGuard — Centro de control para la protección de navegación web."
+    />
+    <title>WebGuard · Protección de navegación</title>
+    <script>
+      ;(() => {
+        const base = '%BASE_URL%'
+        if (base === '/') return
+        const { pathname, search, hash } = window.location
+        const relative = pathname.startsWith(base)
+          ? pathname.slice(base.length)
+          : pathname.replace(/^\/+/, '')
+        const params = new URLSearchParams(search)
+        const legacyRoutes = new Set(['preview', 'demo/warning', 'demo/blocked'])
+        if (legacyRoutes.has(relative.replace(/\/+$/, '')) || params.has('tab') || params.has('state')) {
+          window.location.replace(`${base}prototype/${search}${hash}`)
+        }
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

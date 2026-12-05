@@ -1,0 +1,21 @@
+{
+  "name": "webguard",
+  "private": true,
+  "version": "0.2.0-mvp-dev",
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @webguard/dashboard",
+    "build": "npm run build -w @webguard/dashboard",
+    "lint": "oxlint",
+    "preview": "npm run preview -w @webguard/dashboard",
+    "test:engine": "npm run test -w @webguard/extension"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "oxlint": "^1.89.0"
+  }
+}

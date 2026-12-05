@@ -1,0 +1,143 @@
+export const BRAND_TOKENS = [
+  'paypal',
+  'microsoft',
+  'office365',
+  'outlook',
+  'apple',
+  'icloud',
+  'amazon',
+  'netflix',
+  'facebook',
+  'instagram',
+  'whatsapp',
+  'google',
+  'gmail',
+  'dropbox',
+  'dhl',
+  'linkedin',
+  'github',
+  'mercadolibre',
+  'stripe',
+  'coinbase',
+  'binance',
+  'steam',
+  'bancolombia',
+  'bancoestado',
+  'sii',
+] as const
+
+export const OFFICIAL_DOMAINS: Record<string, string[]> = {
+  paypal: ['paypal.com', 'paypal.me', 'paypalobjects.com'],
+  microsoft: ['microsoft.com', 'microsoftonline.com', 'office.com', 'live.com', 'outlook.com'],
+  office365: ['office.com', 'office365.com', 'microsoft.com'],
+  outlook: ['outlook.com', 'live.com', 'microsoft.com'],
+  apple: ['apple.com', 'icloud.com'],
+  icloud: ['icloud.com', 'apple.com'],
+  amazon: ['amazon.com', 'amazon.es', 'amazon.co.uk', 'amazonaws.com'],
+  netflix: ['netflix.com'],
+  facebook: ['facebook.com', 'fb.com', 'messenger.com'],
+  instagram: ['instagram.com'],
+  whatsapp: ['whatsapp.com', 'wa.me'],
+  google: ['google.com', 'gmail.com', 'googleusercontent.com', 'google.co'],
+  gmail: ['gmail.com', 'google.com'],
+  dropbox: ['dropbox.com', 'dropboxusercontent.com'],
+  dhl: ['dhl.com', 'dhl.de'],
+  linkedin: ['linkedin.com', 'licdn.com'],
+  github: ['github.com', 'githubusercontent.com'],
+  mercadolibre: ['mercadolibre.com', 'mercadolibre.com.co', 'mercadopago.com'],
+  stripe: ['stripe.com'],
+  coinbase: ['coinbase.com'],
+  binance: ['binance.com'],
+  steam: ['steampowered.com', 'steamcommunity.com'],
+  bancolombia: ['bancolombia.com'],
+  bancoestado: ['bancoestado.cl'],
+  sii: ['sii.cl'],
+}
+
+export const OFFICIAL_IDP_DOMAINS = [
+  'accounts.google.com',
+  'login.microsoftonline.com',
+  'login.live.com',
+  'appleid.apple.com',
+  'github.com',
+  'auth0.com',
+  'okta.com',
+  'duosecurity.com',
+]
+
+export const INTENT_CATEGORIES: Record<string, string[]> = {
+  auth: ['login', 'signin', 'logon', 'auth', 'autenticacion', 'session', 'sesion'],
+  verify: ['verify', 'verificacion', 'verificar', 'confirm', 'confirmar', 'validate', 'validar'],
+  account: ['account', 'cuenta', 'profile', 'perfil', 'unlock', 'desbloquear'],
+  security: ['secure', 'security', 'seguridad', 'protect', 'proteccion'],
+  password: ['password', 'contrasena', 'clave', 'pwd'],
+  recovery: ['recovery', 'recuperacion', 'reset', 'restablecer', 'restore'],
+  payment: ['payment', 'pago', 'billing', 'facturacion', 'invoice', 'wallet', 'cartera'],
+  support: ['support', 'soporte', 'help', 'ayuda'],
+}
+
+export const INTENT_TERMS: string[] = Object.values(INTENT_CATEGORIES).flat()
+
+export const RISKY_TLDS = [
+  'tk',
+  'ml',
+  'ga',
+  'cf',
+  'gq',
+  'xyz',
+  'top',
+  'click',
+  'work',
+  'support',
+]
+
+export const CONFUSABLES: Record<string, string> = {
+  '\u0430': 'a',
+  '\u0435': 'e',
+  '\u043e': 'o',
+  '\u0440': 'p',
+  '\u0441': 'c',
+  '\u0443': 'y',
+  '\u0445': 'x',
+  '\u0456': 'i',
+  '\u0455': 's',
+  '\u0458': 'j',
+  '\u0501': 'd',
+  '\u04bb': 'h',
+  '\u04cf': 'l',
+  '\u03b1': 'a',
+  '\u03b5': 'e',
+  '\u03bf': 'o',
+  '\u03c1': 'p',
+  '\u03c4': 't',
+  '\u03c5': 'u',
+  '\u03bd': 'v',
+  '\u03ba': 'k',
+  '\u03b9': 'i',
+}
+
+export const LEET_CONFUSABLES: Record<string, string> = {
+  '0': 'o',
+  '1': 'l',
+  '3': 'e',
+  '4': 'a',
+  '5': 's',
+  '7': 't',
+  '8': 'b',
+  '9': 'g',
+  '@': 'a',
+}
+
+export const CONTROL_OR_BIDI = /[\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]/
+
+export const INITIAL_RULE_WEIGHTS: Record<string, number> = {
+  IND01: 1,
+  IND02: 1,
+  IND03: 2,
+  IND04: 2,
+  IND05: 1,
+  IND06: 1,
+  IND07: 2,
+  IND08: 3,
+  IND09: 3,
+}

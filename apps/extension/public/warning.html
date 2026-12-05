@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Advertencia de seguridad - WebGuard</title>
+    <link rel="stylesheet" href="/webguard.css" />
+    <link rel="stylesheet" href="/spike.css" />
+  </head>
+  <body class="security-page security-page--warning">
+    <header class="security-header">
+      <a class="brand-lockup" href="/warning.html" aria-label="WebGuard">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 36" fill="none">
+            <path d="M16 1.8 30.2 6v11.3c0 8.3-5.7 13.6-14.2 16.9C7.5 30.9 1.8 25.6 1.8 17.3V6L16 1.8Z" fill="currentColor" />
+            <path d="M10.1 18.1 14.2 22.2 22 14.4" stroke="var(--mark-ink, #fff)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </span>
+        <span class="brand-lockup__word">Web<span>Guard</span></span>
+      </a>
+      <div class="security-header__right">
+        <span class="security-context security-context--warning">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
+            <path d="M12 9v4" />
+            <path d="M12 17h.01" />
+          </svg>
+          Advertencia de seguridad
+        </span>
+        <button id="wg-dashboard" class="btn btn--quiet btn--sm" type="button">Centro de control</button>
+      </div>
+    </header>
+
+    <main class="security-main">
+      <div class="security-banner security-banner--warning">
+        <span class="security-banner__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
+            <path d="M12 9v4" />
+            <path d="M12 17h.01" />
+          </svg>
+        </span>
+        <span class="security-banner__text">Advertencia de seguridad</span>
+        <span id="wg-banner-risk" class="risk-badge risk-badge--medium">Riesgo medio</span>
+      </div>
+
+      <section class="security-hero">
+        <div class="security-hero__main">
+          <p id="wg-kicker" class="security-kicker">Sitio con riesgo medio</p>
+          <h1 class="security-title">Este sitio puede poner en riesgo tus datos</h1>
+          <p id="wg-detail" class="security-lede">Recuperando el contexto de la evaluación...</p>
+          <p id="wg-meta" class="sr-only"></p>
+          <div class="site-plate">
+            <span class="site-plate__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="18" height="11" x="3" y="11" rx="2" />
+                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+              </svg>
+            </span>
+            <span class="site-plate__copy">
+              <span class="site-plate__label">Dominio evaluado</span>
+              <strong id="wg-host" class="site-plate__domain">Recuperando...</strong>
+              <span id="wg-url" class="site-plate__url"></span>
+            </span>
+            <span id="wg-protocol" class="protocol-tag is-secure">HTTPS</span>
+          </div>
+        </div>
+
+        <aside class="security-score" aria-label="Puntuación de riesgo">
+          <span class="security-score__label">Puntuación de riesgo</span>
+          <div class="security-score__value">
+            <strong id="wg-score">0</strong>
+            <span>/<span id="wg-max">0</span></span>
+          </div>
+          <div class="security-score__gauge" aria-hidden="true">
+            <span id="wg-gauge"></span>
+          </div>
+          <div class="security-score__meta">
+            <span id="wg-risk" class="risk-badge risk-badge--medium">Riesgo medio</span>
+            <span id="wg-risk-label">Nivel calculado por el motor local</span>
+          </div>
+          <p id="wg-score-note" class="security-score__note">La puntuación se calcula con los indicadores detectados en esta navegación.</p>
+        </aside>
+      </section>
+
+      <div class="security-grid">
+        <section class="security-card">
+          <div class="security-card__heading">
+            <h2>Por qué se muestra esta advertencia</h2>
+            <span id="wg-reason-count" class="security-card__index"></span>
+          </div>
+          <ul id="wg-reasons" class="reason-list"></ul>
+          <div class="security-callout">
+            <span class="security-callout__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 11v5" />
+                <path d="M12 8h.01" />
+              </svg>
+            </span>
+            <p id="wg-recommendation">No introduzcas credenciales ni datos personales hasta verificar el destino.</p>
+          </div>
+        </section>
+
+        <section class="security-card">
+          <div class="security-card__heading">
+            <h2>Indicadores detectados</h2>
+            <span id="wg-indicator-count" class="security-card__index"></span>
+          </div>
+          <ul id="wg-indicators" class="indicator-list indicator-list--full"></ul>
+          <div id="wg-critical" class="security-critical" hidden></div>
+        </section>
+      </div>
+
+      <section class="security-outcome">
+        <div class="security-outcome__copy">
+          <h2>¿Quieres continuar de todos modos?</h2>
+          <p id="wg-outcome-copy">La autorización es temporal y solo se aplica a esta navegación. Si el contexto cambia, WebGuard volverá a evaluar el sitio.</p>
+        </div>
+        <div class="security-actions">
+          <button id="wg-back" class="btn btn--secondary btn--lg" type="button">Volver atrás</button>
+          <button id="wg-continue" class="btn btn--primary btn--lg" type="button">Continuar bajo mi responsabilidad</button>
+        </div>
+      </section>
+
+      <section class="security-info">
+        <div>
+          <h3>Qué hace WebGuard</h3>
+          <p>Analiza la URL, el contenido y el contexto de navegación con el motor heurístico local. La decisión se registra para que puedas revisarla después.</p>
+        </div>
+        <div>
+          <h3>Qué puedes hacer ahora</h3>
+          <p>Vuelve atrás si no reconoces el dominio. Si decides continuar, evita introducir contraseñas, datos bancarios o información personal.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="security-footer">
+      <span>WebGuard · Protección de navegación</span>
+      <span>La autorización temporal se invalida si el contexto cambia.</span>
+    </footer>
+
+    <script src="/warning.js"></script>
+  </body>
+</html>

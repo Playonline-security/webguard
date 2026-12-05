@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WebGuard</title>
+    <link rel="stylesheet" href="/webguard.css" />
+    <link rel="stylesheet" href="./popup.css" />
+  </head>
+  <body class="popup-page">
+    <main class="popup">
+      <header class="popup__header">
+        <button id="brand" class="brand-lockup popup__brand" type="button" aria-label="Abrir el centro de control de WebGuard">
+          <span class="brand-mark brand-mark--sm" aria-hidden="true">
+            <svg viewBox="0 0 32 36" fill="none">
+              <path d="M16 1.8 30.2 6v11.3c0 8.3-5.7 13.6-14.2 16.9C7.5 30.9 1.8 25.6 1.8 17.3V6L16 1.8Z" fill="currentColor" />
+              <path d="M10.1 18.1 14.2 22.2 22 14.4" stroke="var(--mark-ink, #fff)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </span>
+          <span class="brand-lockup__word">Web<span>Guard</span></span>
+        </button>
+        <div class="popup__protection">
+          <span id="protectionChip" class="popup__chip">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="protectionText">Activa</span>
+          </span>
+          <button id="toggle" class="switch" type="button" role="switch" aria-checked="true" aria-label="Activar o desactivar la protección local">
+            <span class="switch__thumb"></span>
+          </button>
+        </div>
+      </header>
+
+      <div class="popup__scroll">
+        <section id="stateCard" class="popup__state" data-state="loading" aria-live="polite" aria-busy="true">
+          <div id="stateBody" class="popup__state-body"></div>
+        </section>
+
+        <section class="popup-service" aria-label="Estado del servicio">
+          <div class="popup-service__head">
+            <span>Servicio</span>
+            <span id="serviceHint" class="popup-service__hint" role="status"></span>
+          </div>
+          <div class="popup-service__grid">
+            <div class="popup-service__stat">
+              <span>API</span>
+              <strong id="api">-</strong>
+            </div>
+            <div class="popup-service__stat">
+              <span>Cola</span>
+              <strong id="queue">-</strong>
+            </div>
+            <div class="popup-service__stat">
+              <span>Sincronización</span>
+              <strong id="lastSync">-</strong>
+            </div>
+          </div>
+          <div class="popup-service__sensitivity">
+            <span class="popup-service__label">Sensibilidad</span>
+            <div id="sensitivity" class="segmented segmented--sm" role="group" aria-label="Sensibilidad del motor">
+              <button class="segmented__option" type="button" data-sensitivity="low">Baja</button>
+              <button class="segmented__option" type="button" data-sensitivity="balanced">Equilibrada</button>
+              <button class="segmented__option" type="button" data-sensitivity="high">Alta</button>
+            </div>
+          </div>
+          <div class="popup-service__actions">
+            <button id="sync" class="btn btn--secondary btn--sm" type="button">Sincronizar</button>
+            <button id="refresh" class="btn btn--quiet btn--sm" type="button">Actualizar</button>
+          </div>
+        </section>
+      </div>
+
+      <footer class="popup__footer">
+        <button id="history" class="popup__footer-link" type="button">Historial</button>
+        <button id="dashboard" class="popup__footer-link popup__footer-link--strong" type="button">Centro de control</button>
+        <button id="settings" class="popup__footer-icon" type="button" aria-label="Abrir ajustes locales">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z" stroke="currentColor" stroke-width="1.6" />
+            <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 .6 1.7 1.7 0 0 0-.4 1.1V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-.6-1 1.7 1.7 0 0 0-1.1-.4H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.55-1.1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-.6 1.7 1.7 0 0 0 .4-1.1V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1.1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.1.36.3.7.6 1 .3.26.68.4 1.1.4h.1a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.7 1.6Z" stroke="currentColor" stroke-width="1.3" />
+          </svg>
+        </button>
+      </footer>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
