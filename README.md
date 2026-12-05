@@ -140,6 +140,7 @@ La API está desplegada en Render con PostgreSQL en Neon mediante `render.yaml` 
 - No se usan servicios externos de reputación, inteligencia artificial ni análisis avanzado de tráfico.
 - No se recopilan credenciales ni datos personales.
 - El proyecto no incluye autenticación empresarial, alta disponibilidad ni soporte comercial.
+- La autorización usa tokens estáticos compartidos: no hay cuentas, roles, rotación automática ni revocación individual. El token administrativo se guarda en `sessionStorage` y el de ingesta en el almacenamiento local de la extensión; ambos se distribuyen por canal privado.
 
 ## Estado
 
