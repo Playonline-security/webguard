@@ -34,7 +34,7 @@ export function DashboardPage() {
   const rulesQuery = useRules()
   const patchSettings = usePatchSettings()
   const { pushToast } = useToast()
-  const [period, setPeriod] = useState<Period>('7d')
+  const [period, setPeriod] = useState<Period>('30d')
   const [pauseOpen, setPauseOpen] = useState(false)
   const activeDashboard = useDashboard(period)
   const data = activeDashboard.data

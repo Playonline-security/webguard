@@ -10,6 +10,7 @@ const PADDING = { top: 20, right: 18, bottom: 32, left: 48 }
 const hourFormatter = new Intl.DateTimeFormat('es-CL', {
   hour: '2-digit',
   minute: '2-digit',
+  hourCycle: 'h23',
 })
 const dayFormatter = new Intl.DateTimeFormat('es-CL', {
   day: '2-digit',
@@ -17,9 +18,17 @@ const dayFormatter = new Intl.DateTimeFormat('es-CL', {
 })
 
 function bucketLabel(bucket: string, period: Period): string {
-  const date = new Date(bucket)
+  const date = period !== '24h' && /^\d{4}-\d{2}-\d{2}$/.test(bucket)
+    ? new Date(`${bucket}T12:00:00`)
+    : new Date(bucket)
   if (Number.isNaN(date.getTime())) return bucket
   return period === '24h' ? hourFormatter.format(date) : dayFormatter.format(date)
+}
+
+function labelStride(period: Period, count: number): number {
+  if (period === '24h') return 4
+  if (period === '7d') return 1
+  return Math.max(1, Math.round(count / 6))
 }
 
 function niceStep(value: number): number {
@@ -35,6 +44,7 @@ export function ActivityChart({ data }: { data: DashboardData }) {
   const labels = data.trend.map((point) => bucketLabel(point.bucket, data.period))
   const analyzed = data.trend.map((point) => point.analyzed)
   const threats = data.trend.map((point) => point.warned + point.blocked)
+  const stride = labelStride(data.period, labels.length)
 
   const chart = useMemo(() => {
     const innerWidth = WIDTH - PADDING.left - PADDING.right
@@ -136,14 +146,16 @@ export function ActivityChart({ data }: { data: DashboardData }) {
                     r={activeIndex === index ? 5.5 : 3.2}
                     className={cx('chart__point', activeIndex === index && 'is-active')}
                   />
-                  <text
-                    x={point.x}
-                    y={HEIGHT - 9}
-                    textAnchor="middle"
-                    className="chart__axis chart__axis--x"
-                  >
-                    {point.label}
-                  </text>
+                  {index % stride === 0 || index === chart.points.length - 1 ? (
+                    <text
+                      x={point.x}
+                      y={HEIGHT - 9}
+                      textAnchor={index === 0 ? 'start' : index === chart.points.length - 1 ? 'end' : 'middle'}
+                      className="chart__axis chart__axis--x"
+                    >
+                      {point.label}
+                    </text>
+                  ) : null}
                 </g>
               ))}
 
