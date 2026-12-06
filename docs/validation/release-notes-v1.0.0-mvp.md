@@ -3,14 +3,13 @@
 **Fecha:** 5 de diciembre de 2026  
 **Producto:** WebGuard MVP académico  
 **Versión de la extensión:** `0.2.0`  
-**Versión del paquete de revisión:** `1.0.0-mvp`  
-**Estado:** preparado para revisión. No publicado, no etiquetado y sin release de GitHub.
+**Versión de la entrega:** `1.0.0-mvp`
 
 ## Resumen
 
-`v1.0.0-mvp` cierra documentalmente el MVP de WebGuard: extensión de Chrome, API, base de datos PostgreSQL y centro de control. Incluye los manuales de usuario y técnico, la validación final consolidada y el paquete de la extensión para revisión.
+`v1.0.0-mvp` cierra documentalmente el MVP de WebGuard: extensión de Chrome, API, base de datos PostgreSQL y centro de control. Incluye los manuales de usuario y técnico, la validación final consolidada y el paquete distribuible de la extensión.
 
-Esta versión no introduce cambios funcionales sobre el código aprobado de P8. El trabajo se concentra en documentación, capturas de referencia, diagramas, verificación del build y empaquetado.
+La entrega incorpora los valores predeterminados de producción, comentarios técnicos selectivos y documentación de instalación, operación y mantenimiento. No modifica la lógica del motor de detección respecto de P8.
 
 ## Componentes incluidos
 
@@ -63,11 +62,8 @@ La evidencia P8 de 183 registros se usa para validar la presentación del centro
 2. Abrir `chrome://extensions`.
 3. Activar **Modo de desarrollador**.
 4. Pulsar **Cargar descomprimida** y seleccionar la carpeta que contiene `manifest.json`.
-5. Abrir las opciones de la extensión y configurar:
-   - API: `https://webguard-api-hw8o.onrender.com`
-   - Centro de control: `https://playonline-security.github.io/webguard/`
-   - Token de ingesta entregado por el responsable del despliegue.
-6. Guardar y comprobar el estado en el popup.
+5. Fijar WebGuard en la barra de herramientas y comprobar el estado en el popup.
+6. Si se dispone de autorización para sincronizar eventos, configurar el token de ingesta desde las opciones. La protección local no requiere token.
 
 La compilación de producción usa por defecto `https://webguard-api-hw8o.onrender.com` y `https://playonline-security.github.io/webguard/`; el modo de desarrollo conserva `http://localhost:8000` y `http://localhost:5173`. Las URL siguen siendo editables desde la página de opciones.
 
@@ -79,7 +75,8 @@ La compilación de producción usa por defecto `https://webguard-api-hw8o.onrend
 - Capturas de referencia de popup, advertencia, bloqueo, dashboard y detalle.
 - Validación final consolidada con resultados P7, evidencia P8 y comprobación de la API desplegada.
 - Actualización del README principal y del índice de documentación.
-- Paquete de la extensión y paquete de revisión externo.
+- Paquete distribuible de la extensión con verificación de integridad.
+- Configuración predeterminada de producción y comentarios técnicos en español.
 
 ## Problemas conocidos y limitaciones
 
@@ -93,15 +90,6 @@ La compilación de producción usa por defecto `https://webguard-api-hw8o.onrend
 - El rate limit es en memoria y por proceso.
 - La API gratuita de Render puede tardar en responder tras inactividad.
 
-## Estado de publicación
+## Distribución
 
-| Acción | Estado |
-| --- | --- |
-| Commit del cierre documental | Pendiente de autorización |
-| Push a `main` | Pendiente de autorización |
-| Publicación del paquete en GitHub Releases | Pendiente de autorización |
-| Etiqueta `v1.0.0-mvp` | Pendiente de autorización |
-| Publicación en Chrome Web Store | No contemplada |
-| Aprobación de P9 | Pendiente |
-
-El paquete de revisión se entrega fuera del repositorio y no se publica automáticamente.
+La extensión se distribuye como ZIP mediante [GitHub Releases](https://github.com/Playonline-security/webguard/releases). No se contempla su publicación en Chrome Web Store. La matriz de aceptación corresponde a las pruebas previas; el paquete final cuenta con comprobaciones de compilación e integridad, sin una nueva ejecución integral de aceptación.
