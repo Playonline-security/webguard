@@ -8,12 +8,12 @@ import type {
   Sensitivity,
 } from '../engine'
 import { recordDiag } from './diag'
+import { DEFAULT_SERVICE_URLS } from './defaults'
 import type { EngineCache, LocalConfig } from './types'
 
 export const DEFAULT_LOCAL_CONFIG: LocalConfig = {
   protectionEnabled: true,
-  apiBaseUrl: 'http://localhost:8000',
-  dashboardUrl: 'http://localhost:5173',
+  ...DEFAULT_SERVICE_URLS,
   ingestToken: '',
   dnrBlockHost: 'dnr-blocked.test',
   urlBlockHost: 'url-block.test',

@@ -1,4 +1,5 @@
 import { browser } from 'wxt/browser'
+import { DEFAULT_SERVICE_URLS } from '../../src/runtime/defaults'
 import type { LocalConfig } from '../../src/runtime/types'
 
 const API_KEY = 'apiBaseUrl'
@@ -38,9 +39,12 @@ function normalizeDashboardUrl(value: string): string {
 
 async function load(): Promise<void> {
   const stored = await browser.storage.local.get(CONFIG_KEY)
-  const config = (stored[CONFIG_KEY] ?? {}) as Partial<LocalConfig>
-  apiEl.value = config[API_KEY] ?? 'http://localhost:8000'
-  dashboardEl.value = config[DASHBOARD_KEY] ?? 'http://localhost:5173'
+  const config = {
+    ...DEFAULT_SERVICE_URLS,
+    ...((stored[CONFIG_KEY] ?? {}) as Partial<LocalConfig>),
+  }
+  apiEl.value = config.apiBaseUrl
+  dashboardEl.value = config.dashboardUrl
   tokenEl.placeholder = config[TOKEN_KEY]
     ? 'Token configurado (dejar vacío para conservarlo)'
     : 'Token de la extensión'
