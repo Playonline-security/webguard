@@ -121,7 +121,7 @@ Restablece la base manual `webguard_manual`, vacía eventos y listas y vuelve a 
 | Pruebas unitarias backend | `webguard_test` | n/a | `pytest`; PostgreSQL temporal |
 | Aceptación automatizada | `webguard_acceptance` | `mkdtemp` por ejecución | Pruebas de navegación; PostgreSQL temporal |
 | Validación manual / grabación | `webguard_manual` | `.run/chrome-profile` | Chrome de escritorio |
-| Despliegue remoto | `webguard` | n/a | `DATABASE_URL` de producción |
+| Despliegue remoto | `neondb` | n/a | `DATABASE_URL` de producción |
 
 Los harness de aceptación comprueban `GET /api/health` y abortan si `databaseName` no es `webguard_acceptance`. Así, si el backend manual sigue ocupando el puerto `8000`, la prueba falla en vez de escribir en `webguard_manual`.
 
@@ -194,12 +194,14 @@ En el Chrome lanzado con el perfil del laboratorio:
 5. fija la extensión en la barra si quieres ver el popup;
 6. comprueba que el service worker está activo.
 
-La extensión usa por defecto:
+El script de inicio genera una compilación de producción, cuyas URL predeterminadas apuntan a Render y GitHub Pages. Antes de abrir cualquier escenario del laboratorio, configura explícitamente estos valores en las opciones de la extensión:
 
 - API: `http://localhost:8000`;
 - dashboard: `http://localhost:5173`;
 - protección: activada;
-- token de ingesta: vacío.
+- token de ingesta: vacío para el backend local sin autenticación.
+
+Guarda los cambios y verifica que `/api/health` identifica la base `webguard_manual`. No uses tokens ni servicios de producción para esta validación.
 
 En WSL2, `localhost` de Windows suele reenviarse a WSL. Si el popup muestra la API como no disponible, comprueba `http://localhost:8000/api/health` en Windows y ajusta la URL desde la página de opciones de la extensión.
 
@@ -217,7 +219,7 @@ La API local no exige tokens con `AUTH_REQUIRED=false`. Si usas la configuració
 1. Ejecuta `scripts/mvp/start.sh`.
 2. Abre Chrome con `chrome-windows.ps1`.
 3. Carga la extensión una sola vez.
-4. Verifica `chrome://extensions` y el popup.
+4. Configura las URL locales según el apartado 6 y verifica `chrome://extensions`, el popup y la base de datos local.
 5. Sigue `docs/mvp/manual-validation-guide.md`.
 6. Consulta los eventos en `http://localhost:5173`.
 7. Al terminar, ejecuta `scripts/mvp/stop.sh`.
