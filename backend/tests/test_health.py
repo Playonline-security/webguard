@@ -5,5 +5,5 @@ def test_health(client):
         "status": "ok",
         "database": "ok",
         "databaseName": "webguard_test",
-        "version": "0.2.0-mvp-dev",
+        "version": "1.0.0",
     }

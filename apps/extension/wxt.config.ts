@@ -4,7 +4,7 @@ export default defineConfig({
   manifest: {
     name: 'WebGuard MVP',
     description: 'Protección heurística contra phishing (MVP académico)',
-    version: '0.2.0',
+    version: '1.0.0',
     minimum_chrome_version: '120',
     permissions: [
       'webNavigation',

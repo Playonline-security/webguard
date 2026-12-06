@@ -560,7 +560,7 @@ wheels = [
 
 [[package]]
 name = "webguard-backend"
-version = "0.2.0.dev0"
+version = "1.0.0"
 source = { virtual = "." }
 dependencies = [
     { name = "alembic" },

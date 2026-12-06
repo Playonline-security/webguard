@@ -1,7 +1,7 @@
 {
   "name": "@webguard/dashboard",
   "private": true,
-  "version": "0.2.0-mvp-dev",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",

@@ -7,7 +7,7 @@
 
 WebGuard es una solución académica de protección durante la navegación web. Analiza señales de riesgo en la URL y en los formularios de una página, permite el acceso, muestra una advertencia o bloquea la navegación. Los eventos de los escenarios autorizados pueden sincronizarse con la API y consultarse desde el centro de control.
 
-> Este manual describe el comportamiento real de la versión `0.2.0` del producto, empaquetada para el cierre como `v1.0.0-mvp`. No es un producto comercial y no sustituye soluciones profesionales de seguridad.
+> Este manual describe el comportamiento real de la versión `1.0.0` del producto, empaquetada para el cierre como `v1.0.0-mvp`. No es un producto comercial y no sustituye soluciones profesionales de seguridad.
 
 ## Contenido
 
@@ -52,7 +52,7 @@ La API usa el plan gratuito de Render y puede tardar unos segundos en responder 
 
 La extensión se instala en Chrome desde una carpeta desempaquetada. El paquete del cierre no se publica en Chrome Web Store ni se distribuye como extensión firmada.
 
-1. Descarga la extensión desde [GitHub Releases](https://github.com/Playonline-security/webguard/releases/tag/v1.0.0-mvp). Descomprime el paquete `WebGuard-MVP-0.2.0-chrome.zip` en una carpeta local. Debe quedar visible un archivo `manifest.json` en la raíz de esa carpeta.
+1. Descarga la extensión desde [GitHub Releases](https://github.com/Playonline-security/webguard/releases/tag/v1.0.0-mvp). Descomprime el paquete `WebGuard-MVP-1.0.0-chrome.zip` en una carpeta local. Debe quedar visible un archivo `manifest.json` en la raíz de esa carpeta.
 2. Abre Chrome y escribe `chrome://extensions` en la barra de direcciones.
 
 3. Activa **Modo de desarrollador**.
@@ -238,7 +238,7 @@ La sensibilidad modifica los umbrales de puntuación. No cambia los pesos de los
 
 ### 8.3 Preferencias de alertas y navegación
 
-La interfaz incluye preferencias de alertas, notificaciones de escritorio, análisis de pestañas nuevas, estado en la barra y estadísticas locales. Estas preferencias se guardan en la API, pero la versión `0.2.0` de la extensión todavía no las consume para alterar su comportamiento. El comportamiento efectivo se controla con la protección, la sensibilidad, las reglas y las listas de dominios.
+La interfaz incluye preferencias de alertas, notificaciones de escritorio, análisis de pestañas nuevas, estado en la barra y estadísticas locales. Estas preferencias se guardan en la API, pero la versión `1.0.0` de la extensión todavía no las consume para alterar su comportamiento. El comportamiento efectivo se controla con la protección, la sensibilidad, las reglas y las listas de dominios.
 
 ### 8.4 Restablecer configuración
 

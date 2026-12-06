@@ -1,7 +1,7 @@
 # Manual técnico — WebGuard MVP
 
 **Versión del documento:** 1.0.0-mvp  
-**Versión del producto:** extensión `0.2.0`, paquete `v1.0.0-mvp`  
+**Versión del producto:** extensión `1.0.0`, paquete `v1.0.0-mvp`  
 **Fecha:** 5 de diciembre de 2026  
 **Audiencia:** desarrollo, mantenimiento, operación académica y revisión técnica
 
@@ -106,13 +106,13 @@ webguard/
 
 | Paquete | Versión |
 | --- | --- |
-| Raíz `webguard` | `0.2.0-mvp-dev` |
-| `@webguard/extension` | `0.2.0-mvp-dev` |
-| Manifest de la extensión | `0.2.0` |
+| Raíz `webguard` | `1.0.0` |
+| `@webguard/extension` | `1.0.0` |
+| Manifest de la extensión | `1.0.0` |
 | Documentación de cierre | `1.0.0-mvp` |
-| API (`FastAPI`) | `0.2.0-mvp-dev` |
+| API (`FastAPI`) | `1.0.0` |
 
-El manifest de Chrome usa `0.2.0`, una versión numérica válida para extensiones. La etiqueta `v1.0.0-mvp` identifica la entrega consolidada del proyecto, sin cambiar el manifest ni las versiones internas de sus componentes.
+El manifest de Chrome usa `1.0.0`, una versión numérica válida para extensiones. La etiqueta `v1.0.0-mvp` identifica la entrega consolidada y coincide con las versiones internas de los componentes.
 
 ## 4. Extensión de Chrome
 
@@ -121,7 +121,7 @@ El manifest de Chrome usa `0.2.0`, una versión numérica válida para extension
 | Elemento | Valor |
 | --- | --- |
 | Nombre | `WebGuard MVP` |
-| Versión | `0.2.0` |
+| Versión | `1.0.0` |
 | Manifest | 3 |
 | Chrome mínimo | 120 |
 | Permisos | `webNavigation`, `storage`, `tabs`, `declarativeNetRequest`, `alarms` |
@@ -451,7 +451,7 @@ El dashboard no compila secretos. El token administrativo se introduce en tiempo
 
 ### 8.3 Configuración y preferencias
 
-La pantalla de configuración guarda protección, sensibilidad y preferencias en `/api/settings`. La extensión consume protección y sensibilidad, además de reglas y listas desde `/api/configuration`. Las preferencias de alertas, notificaciones, análisis de pestañas, estado en la barra y estadísticas locales se persisten, pero la versión `0.2.0` de la extensión no las utiliza para alterar su comportamiento. Esta es una limitación funcional de la versión actual. La pantalla de reglas permite activar o desactivar indicadores, pero no editar sus pesos; la API admite cambios de peso y parámetros.
+La pantalla de configuración guarda protección, sensibilidad y preferencias en `/api/settings`. La extensión consume protección y sensibilidad, además de reglas y listas desde `/api/configuration`. Las preferencias de alertas, notificaciones, análisis de pestañas, estado en la barra y estadísticas locales se persisten, pero la versión `1.0.0` de la extensión no las utiliza para alterar su comportamiento. Esta es una limitación funcional de la versión actual. La pantalla de reglas permite activar o desactivar indicadores, pero no editar sus pesos; la API admite cambios de peso y parámetros.
 
 ## 9. Flujos principales
 
@@ -606,13 +606,13 @@ El build de la extensión deja el resultado en `apps/extension/.output/chrome-mv
 
 El paquete de la extensión se genera comprimiendo el contenido de `apps/extension/.output/chrome-mv3` de forma que `manifest.json` quede en la raíz del ZIP. El paquete se distribuye mediante [GitHub Releases](https://github.com/Playonline-security/webguard/releases/tag/v1.0.0-mvp), no mediante Chrome Web Store.
 
-El tamaño del directorio compilado es de 526 435 bytes y contiene 18 archivos. El paquete `dist/WebGuard-MVP-0.2.0-chrome.zip` ocupa 246 801 bytes. Su SHA-256 es:
+El tamaño del directorio compilado es de 526 435 bytes y contiene 18 archivos. El paquete `dist/WebGuard-MVP-1.0.0-chrome.zip` ocupa 246 799 bytes. Su SHA-256 es:
 
 ```text
-7363d6f072eb5867d130a052270040119f133751b59a52da0cb3d6992d8c94cf
+059c1922d9125990ba6f2754ec078c009f2feb0def91f78d54973e490edaf3a6
 ```
 
-El manifest final conserva `version: 0.2.0`, `minimum_chrome_version: 120` y los permisos documentados.
+El manifest final conserva `version: 1.0.0`, `minimum_chrome_version: 120` y los permisos documentados.
 
 ## 12. Pruebas y evidencia de validación
 
@@ -737,7 +737,7 @@ No ejecutes un reset sobre datos de producción sin autorización.
 - Las lecturas de eventos y configuración son públicas en la API desplegada. La protección se apoya en tokens para escrituras, no en confidencialidad de lectura.
 - El rate limit es en memoria y por proceso; con varias instancias no es global.
 - La compilación de producción apunta por defecto a los servicios publicados; el modo de desarrollo conserva `localhost`. Las URL siguen siendo configurables.
-- Las preferencias de alertas y notificaciones se guardan pero no se consumen en la versión `0.2.0`.
+- Las preferencias de alertas y notificaciones se guardan pero no se consumen en la versión `1.0.0`.
 - El catálogo TLD por defecto del código y el catálogo sembrado por el backend no coinciden; en producción prevalece el catálogo remoto.
 - En la observación CS09 de P8, el DOM actualizó el resultado a bloqueo crítico y el backend persistió la revisión final, pero el contexto de la pestaña conservó `authorized: true` después de una continuación previa. Es una limitación observada de coherencia temporal; no se corrigió durante el cierre documental.
 - El proyecto no incluye alta disponibilidad, soporte comercial ni análisis avanzado de tráfico.

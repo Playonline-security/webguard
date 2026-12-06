@@ -2,7 +2,7 @@
 
 **Fecha:** 5 de diciembre de 2026  
 **Producto:** WebGuard MVP académico  
-**Versión de la extensión:** `0.2.0`  
+**Versión de la extensión:** `1.0.0`  
 **Versión de la entrega:** `1.0.0-mvp`
 
 ## Resumen
@@ -45,20 +45,20 @@ La entrega incorpora los valores predeterminados de producción, comentarios té
 | CA1 | Parcial por exclusión de Firefox |
 | Build de extensión | Correcto, 18 archivos, 526 435 bytes |
 
-La evidencia P8 de 183 registros se usa para validar la presentación del centro de control. No se usa como métrica de eficacia ni como actividad real de usuarios.
+La evidencia P8 de 183 registros se usa para validar la presentación del centro de control. No se usa como métrica de eficacia ni como actividad real de usuarios. La matriz de aceptación se ejecutó sobre la versión funcional `0.2.0`; la versión `1.0.0` unifica el versionado sin cambios de lógica.
 
 ## Paquete
 
 | Elemento | Valor |
 | --- | --- |
-| Archivo | `WebGuard-MVP-0.2.0-chrome.zip` |
-| Tamaño | 246 801 bytes |
-| SHA-256 | `7363d6f072eb5867d130a052270040119f133751b59a52da0cb3d6992d8c94cf` |
+| Archivo | `WebGuard-MVP-1.0.0-chrome.zip` |
+| Tamaño | 246 799 bytes |
+| SHA-256 | `059c1922d9125990ba6f2754ec078c009f2feb0def91f78d54973e490edaf3a6` |
 | Formato | ZIP con `manifest.json` en la raíz |
 
 ## Instalación
 
-1. Descomprimir `WebGuard-MVP-0.2.0-chrome.zip`.
+1. Descomprimir `WebGuard-MVP-1.0.0-chrome.zip`.
 2. Abrir `chrome://extensions`.
 3. Activar **Modo de desarrollador**.
 4. Pulsar **Cargar descomprimida** y seleccionar la carpeta que contiene `manifest.json`.
@@ -82,7 +82,7 @@ La compilación de producción usa por defecto `https://webguard-api-hw8o.onrend
 
 - CA1 es parcial: Firefox queda fuera del alcance.
 - El bloqueo DOM no impide que el documento se reciba; interviene la visualización y la interacción.
-- Las preferencias de alertas y notificaciones se guardan, pero la extensión `0.2.0` no las consume.
+- Las preferencias de alertas y notificaciones se guardan, pero la extensión `1.0.0` no las consume.
 - El catálogo TLD por defecto del código y el del backend no coinciden; en producción prevalece el catálogo remoto.
 - La autorización temporal no anula condiciones críticas.
 - En CS09 se observó `authorized: true` después de un bloqueo final; el backend persistió el bloqueo crítico. Es una limitación de coherencia temporal documentada.

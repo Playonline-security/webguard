@@ -9,7 +9,7 @@ WebGuard es una solución académica de protección frente a amenazas de navegac
 | Recurso | Descripción |
 | --- | --- |
 | [Centro de control](https://playonline-security.github.io/webguard/) | Consulta de métricas, historial, reglas y configuración |
-| [Extensión para Chrome](https://github.com/Playonline-security/webguard/releases) | Paquete distribuible de la versión 0.2.0, disponible para descarga |
+| [Extensión para Chrome](https://github.com/Playonline-security/webguard/releases/download/v1.0.0-mvp/WebGuard-MVP-1.0.0-chrome.zip) | Paquete distribuible de la versión 1.0.0, disponible para descarga |
 | [Prototipo interactivo](https://playonline-security.github.io/webguard/prototype/) | Diseño original de la experiencia de usuario |
 | [Manual de usuario](docs/manuals/manual-usuario.md) | Instalación y funcionamiento |
 | [Validación final](docs/validation/final-validation.md) | Resultados y limitaciones de las pruebas |
@@ -185,7 +185,7 @@ La API está desplegada en Render con PostgreSQL en Neon mediante `render.yaml` 
 
 ## Versiones
 
-La entrega consolidada se identifica como `v1.0.0-mvp`; la versión interna de la extensión es `0.2.0`. La rama `prototype` conserva el prototipo visual original. Consulta las [notas de la versión](docs/validation/release-notes-v1.0.0-mvp.md) y el [historial de publicaciones](https://github.com/Playonline-security/webguard/releases).
+La entrega consolidada se identifica como `v1.0.0-mvp`; la versión interna de la extensión es `1.0.0`. La rama `prototype` conserva el prototipo visual original. Consulta las [notas de la versión](docs/validation/release-notes-v1.0.0-mvp.md) y el [historial de publicaciones](https://github.com/Playonline-security/webguard/releases).
 
 ## Equipo del proyecto
 

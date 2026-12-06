@@ -1,6 +1,6 @@
 [project]
 name = "webguard-backend"
-version = "0.2.0.dev0"
+version = "1.0.0"
 description = "API de WebGuard (MVP academico)"
 requires-python = ">=3.12,<3.13"
 dependencies = [

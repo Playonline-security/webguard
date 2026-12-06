@@ -22,5 +22,5 @@ def health(session: Session = Depends(get_db)) -> HealthOut:
         status="ok",
         database="ok",
         databaseName=str(database_name),
-        version="0.2.0-mvp-dev",
+        version="1.0.0",
     )

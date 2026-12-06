@@ -4,7 +4,7 @@
 **Fecha:** 5 de diciembre de 2026  
 **Repositorio público:** `https://github.com/Playonline-security/webguard`  
 **Referencia del centro de control evaluado:** `cbc2e40eb14a330c23271cc8770775176b14a6cc`  
-**Referencia del paquete distribuible:** `20d2df1b9c70c3e1696ae5bf2376b715f65cd5b0`
+**Referencia funcional del paquete:** `20d2df1b9c70c3e1696ae5bf2376b715f65cd5b0` (misma lógica; renumerado a `1.0.0`)
 
 Este informe reúne los resultados de las pruebas funcionales del MVP, las comprobaciones del entorno desplegado y la preparación del paquete distribuible. La matriz de aceptación corresponde a P7; P8 aporta evidencia complementaria de presentación del centro de control. Las comprobaciones de empaquetado no equivalen a una nueva ejecución de las pruebas de aceptación.
 
@@ -57,7 +57,7 @@ La evidencia P8 se utiliza para demostrar que el centro de control puede present
 
 ## 3. Matriz de aceptación
 
-La matriz conserva los diez criterios definidos en la formulación académica y recoge los resultados reportados de P7. La revisión inicial PC2 presentó observaciones que motivaron correcciones posteriores; su estado inicial no debe confundirse con el cierre posterior de esa revisión. Los resultados corresponden al entorno controlado y a las versiones evaluadas, no a una nueva ejecución sobre el paquete distribuible.
+La matriz conserva los diez criterios definidos en la formulación académica y recoge los resultados reportados de P7. La revisión inicial PC2 presentó observaciones que motivaron correcciones posteriores; su estado inicial no debe confundirse con el cierre posterior de esa revisión. Los resultados corresponden al entorno controlado y a las versiones evaluadas, no a una nueva ejecución sobre el paquete distribuible. La matriz se ejecutó sobre la versión funcional `0.2.0`; la versión `1.0.0` unifica el versionado sin cambios de lógica.
 
 | Criterio | Exigencia | Resultado | Estado |
 | --- | --- | --- | --- |
@@ -205,7 +205,8 @@ La comprobación se realizó en modo lectura el 5 de diciembre de 2026.
 | --- | --- |
 | Estado | Correcto |
 | Base de datos | `neondb` |
-| Versión | `0.2.0-mvp-dev` |
+| Versión observada en la validación funcional | `0.2.0-mvp-dev` |
+| Versión tras la unificación de versionado | `1.0.0` |
 
 ### 6.2 Eventos y dashboard
 
@@ -228,9 +229,9 @@ La consulta confirma que la API, la base de datos y las métricas responden con 
 | Salida | `apps/extension/.output/chrome-mv3` |
 | Archivos | 18 |
 | Tamaño del directorio | 526 435 bytes |
-| Paquete ZIP | 246 801 bytes |
-| SHA-256 del ZIP | `7363d6f072eb5867d130a052270040119f133751b59a52da0cb3d6992d8c94cf` |
-| Manifest | `version: 0.2.0`, `minimum_chrome_version: 120` |
+| Paquete ZIP | `WebGuard-MVP-1.0.0-chrome.zip` (246 799 bytes) |
+| SHA-256 del ZIP | `059c1922d9125990ba6f2754ec078c009f2feb0def91f78d54973e490edaf3a6` |
+| Manifest | `version: 1.0.0`, `minimum_chrome_version: 120` |
 | Service worker | `background.js` |
 | Content script | `content-scripts/content.js` |
 
@@ -246,7 +247,7 @@ El cambio se limita a los valores por defecto de compilación; la lógica de det
 | --- | --- | --- |
 | CA1 parcial por exclusión de Firefox | Cobertura académica incompleta respecto del criterio original | Documentado; no se amplió el alcance |
 | Bloqueo DOM no impide la recepción del documento | La solicitud de red puede haberse completado | Documentado como límite del enfoque |
-| Preferencias de alertas y notificaciones no consumidas por la extensión | La interfaz permite guardarlas, pero no alteran el comportamiento en `0.2.0` | Documentado; no se corrigió en P9 |
+| Preferencias de alertas y notificaciones no consumidas por la extensión | La interfaz permite guardarlas, pero no alteran el comportamiento en `1.0.0` | Documentado; no se corrigió en P9 |
 | Compilación de producción utilizada en el laboratorio local | Una instalación nueva apunta inicialmente a los servicios desplegados | Configurar explícitamente las URL locales siguiendo la guía del entorno |
 | Catálogo TLD del código y del backend no coincide | El comportamiento depende de la configuración remota | Documentado; no se modificó |
 | CS09 con `authorized: true` tras bloqueo final | Posible incoherencia temporal del contexto de pestaña | Documentado como limitación observada |
