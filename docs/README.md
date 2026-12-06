@@ -36,4 +36,4 @@ Los manuales incluyen capturas de referencia y diagramas Mermaid renderizables e
 - [API](../backend/)
 - [Pruebas de aceptación](../tests/acceptance/)
 
-La documentación de usuario y la documentación técnica de mantenimiento forman parte del cierre documental del MVP. La aprobación de la fase, la publicación del paquete y la creación de etiquetas o releases quedan pendientes de autorización expresa.
+Consulta el [centro de control](https://playonline-security.github.io/webguard/), el [prototipo interactivo](https://playonline-security.github.io/webguard/prototype/) y las [publicaciones de la extensión](https://github.com/Playonline-security/webguard/releases) para acceder a los recursos del proyecto.
