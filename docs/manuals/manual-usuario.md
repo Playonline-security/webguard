@@ -55,12 +55,8 @@ La extensión se instala en Chrome desde una carpeta desempaquetada. El paquete 
 1. Descarga la extensión desde [GitHub Releases](https://github.com/Playonline-security/webguard/releases/tag/v1.0.0-mvp). Descomprime el paquete `WebGuard-MVP-0.2.0-chrome.zip` en una carpeta local. Debe quedar visible un archivo `manifest.json` en la raíz de esa carpeta.
 2. Abre Chrome y escribe `chrome://extensions` en la barra de direcciones.
 
-   ![Administración de extensiones](assets/usuario/11-chrome-extensiones.png)
-
 3. Activa **Modo de desarrollador**.
 4. Pulsa **Cargar descomprimida** y selecciona la carpeta que contiene `manifest.json`.
-
-   ![Modo desarrollador y carga descomprimida](assets/usuario/12-modo-desarrollador-cargar-descomprimida.png)
 
 5. Verifica que la extensión **WebGuard MVP** aparezca activa.
 
