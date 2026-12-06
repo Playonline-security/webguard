@@ -9,7 +9,7 @@ WebGuard es una solución académica de protección frente a amenazas de navegac
 | Recurso | Descripción |
 | --- | --- |
 | [Centro de control](https://playonline-security.github.io/webguard/) | Consulta de métricas, historial, reglas y configuración |
-| [Extensión para Chrome](https://github.com/Playonline-security/webguard/releases) | Paquete distribuible de la versión 0.2.0, disponible al publicar la release |
+| [Extensión para Chrome](https://github.com/Playonline-security/webguard/releases) | Paquete distribuible de la versión 0.2.0, disponible para descarga |
 | [Prototipo interactivo](https://playonline-security.github.io/webguard/prototype/) | Diseño original de la experiencia de usuario |
 | [Manual de usuario](docs/manuals/manual-usuario.md) | Instalación y funcionamiento |
 | [Validación final](docs/validation/final-validation.md) | Resultados y limitaciones de las pruebas |
@@ -27,7 +27,7 @@ El centro de control público permite consultar datos de laboratorio sin credenc
 
 ## Instalación de la extensión
 
-1. Descarga el ZIP desde [GitHub Releases](https://github.com/Playonline-security/webguard/releases) cuando esté disponible y descomprímelo.
+1. Descarga el ZIP desde [GitHub Releases](https://github.com/Playonline-security/webguard/releases) y descomprímelo.
 2. Abre `chrome://extensions` en Chrome de escritorio (120 o superior).
 3. Activa **Modo de desarrollador** y selecciona **Cargar descomprimida**.
 4. Selecciona la carpeta que contiene `manifest.json` y fija la extensión en la barra de herramientas.
