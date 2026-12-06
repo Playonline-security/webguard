@@ -3,6 +3,8 @@ import { toUnicode } from 'punycode/'
 import { CONFUSABLES, LEET_CONFUSABLES } from './lexicons'
 import type { DomainEntry, UrlContext } from './types'
 
+// La ruta se recorta para acotar el tamaño de los eventos; el límite
+// coincide con el que aplica la API al validar el payload.
 const MAX_PATH = 1024
 const REDACTED = '[redactado]'
 const SENSITIVE_KEY = /(token|session|auth|key|secret|password|pwd|reset|invite|code)/i
@@ -13,6 +15,8 @@ const LONG_TOKEN = /^[A-Za-z0-9_.-]{24,}$/
 const CARD_LIKE = /^\d{13,19}$/
 const KEY_VALUE = /^[A-Za-z0-9_.-]+=[^&]+$/
 
+// Convierte el host a su forma ASCII punycode para comparar y evaluar
+// sin depender de cómo el navegador represente el dominio.
 export function normalizeDomain(input: string): string {
   let value = input.trim().toLowerCase()
   if (!value) return ''
@@ -50,6 +54,8 @@ export function normalizeDomain(input: string): string {
   }
 }
 
+// El dominio registrable se obtiene de la Public Suffix List; así
+// subdominios y sufijos públicos no se confunden con la marca.
 export function parseUrlContext(rawUrl: string): UrlContext | null {
   let url: URL
   try {
@@ -93,6 +99,8 @@ export function parseUrlContext(rawUrl: string): UrlContext | null {
   }
 }
 
+// Se descartan query y fragmento porque pueden contener datos del
+// usuario; solo se conserva el host y una ruta saneada.
 export function buildReducedUrl(context: UrlContext): string {
   const port = defaultPort(context.protocol)
   const url = new URL(context.rawUrl)
@@ -101,6 +109,8 @@ export function buildReducedUrl(context: UrlContext): string {
   return `${context.protocol}//${host}${sanitizePath(context.pathname)}`
 }
 
+// Los valores opacos (tokens, correos, identificadores) se sustituyen
+// por un marcador para no persistir datos sensibles en los eventos.
 export function sanitizePath(pathname: string): string {
   const segments = pathname.split('/').map((segment) => {
     if (!segment) return segment
@@ -138,6 +148,8 @@ export function domainMatches(
   return includeSubdomains && host.endsWith(`.${base}`)
 }
 
+// El bloqueo tiene prioridad sobre una excepción para evitar que una
+// entrada de la lista de permitidos anule una denegación explícita.
 export function findListMatch(
   hostname: string,
   entries: DomainEntry[]

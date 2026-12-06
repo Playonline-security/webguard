@@ -1,6 +1,8 @@
 import { fuzzyBrandTyposquat } from './indicators'
 import type { CriticalCode, FormInput, RawIndicator, UrlContext } from './types'
 
+// Las condiciones críticas agrupan combinaciones que no deben depender
+// del umbral de sensibilidad y siempre fuerzan bloqueo.
 export function evaluateCriticalConditions(
   context: UrlContext,
   raw: Record<string, RawIndicator>,
@@ -9,9 +11,11 @@ export function evaluateCriticalConditions(
   const codes: CriticalCode[] = []
   const ind07 = Boolean(raw.IND07?.active)
   const ind08 = Boolean(raw.IND08?.active)
+  // CC01: imitación visual de una marca fuera de su dominio oficial.
   if (ind08 && (ind07 || fuzzyBrandTyposquat(context))) {
     codes.push('CC01')
   }
+  // CC02: formulario sensible dirigido a un destino estructuralmente riesgoso.
   if (
     raw.IND09?.active &&
     (ind07 ||
@@ -21,6 +25,7 @@ export function evaluateCriticalConditions(
   ) {
     codes.push('CC02')
   }
+  // CC03: credenciales enviadas sin cifrar.
   if (credentialHttp) {
     codes.push('CC03')
   }

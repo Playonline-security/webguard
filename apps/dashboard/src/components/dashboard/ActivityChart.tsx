@@ -17,6 +17,8 @@ const dayFormatter = new Intl.DateTimeFormat('es-CL', {
   month: 'short',
 })
 
+// Los buckets diarios se interpretan al mediodía local para evitar
+// cambios de fecha por zona horaria.
 function bucketLabel(bucket: string, period: Period): string {
   const date = period !== '24h' && /^\d{4}-\d{2}-\d{2}$/.test(bucket)
     ? new Date(`${bucket}T12:00:00`)
@@ -31,6 +33,8 @@ function labelStride(period: Period, count: number): number {
   return Math.max(1, Math.round(count / 6))
 }
 
+// El paso del eje se redondea a 1, 2 o 5 para evitar marcas con valores
+// poco legibles.
 function niceStep(value: number): number {
   if (value <= 1) return 1
   const magnitude = Math.pow(10, Math.floor(Math.log10(value)))

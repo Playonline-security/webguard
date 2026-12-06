@@ -60,6 +60,8 @@ def pg_tool(name: str) -> Path:
     return Path(pgserver.__file__).resolve().parent / "pginstall" / "bin" / name
 
 
+# El respaldo se genera antes de truncar para poder recuperar la base de
+# demostración si algo falla durante la recarga.
 def backup_database(uri: str, database: str, backup_dir: Path) -> Path:
     backup_dir.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")

@@ -15,6 +15,8 @@ if [ ! -x "$ROOT/backend/.venv/bin/python" ]; then
   exit 1
 fi
 
+# El laboratorio compila antes de arrancar para que la carpeta cargada
+# en Chrome corresponda al código actual.
 echo "[1/4] Compilando extension..."
 npm run build -w @webguard/extension >/dev/null
 

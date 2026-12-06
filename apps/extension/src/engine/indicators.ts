@@ -31,6 +31,8 @@ export interface Preliminary {
   level: 'none' | 'low' | 'medium' | 'high'
 }
 
+// IND07 y IND08 se calculan después de los indicadores estructurales
+// porque su señal depende de las condiciones que ya se hayan detectado.
 export function evaluateUrlIndicators(
   context: UrlContext,
   options: IndicatorOptions,
@@ -53,6 +55,8 @@ export function evaluateUrlIndicators(
   return { raw, score, level: band(score, sensitivity) }
 }
 
+// El análisis de formularios se limita a metadatos estructurales; no se
+// leen valores introducidos por el usuario.
 export function evaluateFormIndicator(
   context: UrlContext,
   forms: FormInput[],
@@ -191,6 +195,8 @@ function indicatorTld(context: UrlContext, options: IndicatorOptions): RawIndica
   }
 }
 
+// Una marca conocida solo se considera suplantación cuando la URL
+// añade intención sensible o el dominio no pertenece a la marca.
 function indicatorImpersonation(
   context: UrlContext,
   raw: Record<string, RawIndicator>
@@ -299,6 +305,8 @@ function indicatorUnicode(context: UrlContext): RawIndicator {
   }
 }
 
+// La acción puede ser relativa al documento o al iframe que contiene el
+// formulario; se resuelve antes de comparar su destino real.
 function buildFormFeatures(
   pageContext: UrlContext,
   form: FormInput,
@@ -362,6 +370,8 @@ function buildFormFeatures(
     Boolean(actionPrelim?.raw.IND06?.active) ||
     Boolean(actionPrelim?.raw.IND07?.active) ||
     Boolean(actionPrelim?.raw.IND08?.active)
+  // Los proveedores de identidad se aceptan como destino externo solo si
+  // usan HTTPS y están en la lista de dominios oficiales.
   const officialIdp = isOfficialDomain(
     actionHost,
     (Object.values(OFFICIAL_DOMAINS).flat() as string[]).concat([
@@ -406,6 +416,8 @@ function buildFormFeatures(
   }
 }
 
+// Un formulario solo eleva el riesgo cuando contiene campos sensibles;
+// el resto de formularios se ignora para no generar falsos positivos.
 function formRisky(form: FormFeatures, preliminary: Preliminary): boolean {
   if (!form.hasSensitiveField) return false
   if (form.actionProtocol === 'http:') return true
@@ -418,6 +430,8 @@ function formRisky(form: FormFeatures, preliminary: Preliminary): boolean {
   return false
 }
 
+// Los umbrales son inclusivos por puntuación; el nivel alto no necesita
+// una condición crítica para poder advertir o bloquear.
 function band(score: number, sensitivity: Sensitivity): Preliminary['level'] {
   if (score <= 0) return 'none'
   if (sensitivity === 'low') {

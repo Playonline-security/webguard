@@ -5,6 +5,8 @@ from urllib.parse import SplitResult, unquote, urlsplit
 
 import idna
 
+# Los valores opacos se detectan antes de persistir la ruta; la lista de
+# patrones es deliberadamente conservadora para no redactar rutas normales.
 MAX_PATH = 1024
 REDACTED = "[redactado]"
 SENSITIVE_KEY = re.compile(
@@ -47,6 +49,8 @@ def _normalize_label(label: str) -> str | None:
         return None
 
 
+# Se exige una forma ASCII estable para comparar dominios y para que la
+# unicidad de la lista de dominios no dependa de la representación Unicode.
 def normalize_domain(input_value: str) -> str | None:
     value = input_value.strip()
     if not value:
@@ -82,6 +86,8 @@ def normalize_domain(input_value: str) -> str | None:
     return normalized_host
 
 
+# La URL reducida no puede contener credenciales, query ni fragmento:
+# esos datos no forman parte de la evidencia que necesita el dashboard.
 def validate_reduced_url(value: str) -> SplitResult | None:
     if not value or has_control_or_space(value):
         return None

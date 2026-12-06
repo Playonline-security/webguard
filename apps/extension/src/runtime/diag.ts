@@ -17,7 +17,7 @@ export async function recordDiag(entry: DiagEntry): Promise<void> {
     if (list.length > MAX_DIAG) list.splice(0, list.length - MAX_DIAG)
     await browser.storage.local.set({ [DIAG_KEY]: list })
   } catch {
-    // El diagnostico nunca debe romper la navegacion.
+    // El diagnóstico nunca debe interrumpir la navegación.
   }
 }
 

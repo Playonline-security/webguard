@@ -1,3 +1,5 @@
+// La ingesta solo acepta orígenes usados por los escenarios del
+// laboratorio; el backend aplica la misma lista blanca.
 export const AUTHORIZED_DEMO_ORIGINS = [
   'http://192.168.1.50:8787',
   'http://192.168.1.51:8787',

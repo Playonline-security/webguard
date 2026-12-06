@@ -43,6 +43,8 @@ def list_domains(
         Depends(require_dashboard_admin),
     ],
 )
+# Cada alta incrementa la versión de configuración para que la extensión
+# vuelva a sincronizar sus listas.
 def create_domain(
     payload: DomainIn, session: Session = Depends(get_db)
 ) -> DomainOut:

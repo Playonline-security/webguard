@@ -21,6 +21,8 @@ def safe_name(value: str) -> str:
     return value
 
 
+# El nombre de la base se valida antes porque se interpola en el SQL de
+# creación; el resto de la conexión lo gestiona pgserver.
 def ensure_database(server: pgserver.PostgresServer, name: str) -> None:
     exists = server.psql(
         f"SELECT 1 FROM pg_database WHERE datname = '{name}';"
@@ -50,6 +52,7 @@ def main() -> None:
         )
         env = os.environ.copy()
         env["DATABASE_URL"] = uri
+        # Si el entorno no define CORS, se habilita solo el dashboard local.
         env.setdefault(
             "CORS_ORIGINS",
             "http://localhost:5173,http://127.0.0.1:5173",

@@ -145,6 +145,8 @@ def sync_events(
         )
     results: list[SyncItemResult] = []
     summary = SyncSummary()
+    # Cada evento usa un savepoint para que un rechazo no invalide el resto
+    # del lote; la transacción completa se confirma una sola vez.
     for raw in payload.events:
         try:
             item = EventIn.model_validate(raw)

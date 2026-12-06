@@ -16,6 +16,8 @@ def _bucket_key(moment: datetime, hourly: bool) -> str:
     return moment.strftime("%Y-%m-%d")
 
 
+# Los buckets se generan completos aunque no haya eventos, para que el
+# gráfico mantenga intervalos regulares.
 def _buckets(since: datetime, now: datetime, hourly: bool) -> list[str]:
     keys: list[str] = []
     cursor = since.astimezone(timezone.utc)
@@ -47,6 +49,8 @@ def build_dashboard(session: Session, period: str, since: datetime) -> Dashboard
         "critical": 0,
     }
     actions = Counter(event.action for event in events)
+    # Cada indicador activo cuenta una vez por evento; el top se calcula
+    # sobre la misma ventana que el resto del dashboard.
     indicator_counts: Counter[str] = Counter()
     for event in events:
         risk_distribution[event.risk_level] = (

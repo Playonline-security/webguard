@@ -15,6 +15,8 @@ export interface RiskBands {
   high: number
 }
 
+// Los umbrales deben coincidir con los del motor para que el dashboard
+// clasifique los eventos con el mismo criterio que la extensión.
 export const RISK_BANDS: Record<Sensitivity, RiskBands> = {
   low: { medium: 5, high: 9 },
   balanced: { medium: 4, high: 7 },

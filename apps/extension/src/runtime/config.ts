@@ -90,6 +90,8 @@ export async function getLocalConfig(): Promise<LocalConfig> {
   return { ...DEFAULT_LOCAL_CONFIG, ...partial }
 }
 
+// Serializa las escrituras para que dos cambios seguidos no se pisen
+// al leer y volver a guardar la misma configuración.
 let localWriteQueue: Promise<void> = Promise.resolve()
 
 export function saveLocalConfig(
@@ -183,6 +185,8 @@ export async function getLastSync(): Promise<number | null> {
     : null
 }
 
+// Si la API falla se conserva la última configuración válida en caché;
+// el resto de la extensión puede seguir evaluando con esos valores.
 export async function refreshConfiguration(
   local: LocalConfig
 ): Promise<{ config: EngineConfig; online: boolean }> {

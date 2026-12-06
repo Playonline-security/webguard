@@ -14,6 +14,8 @@ def _bearer_token(authorization: str | None) -> str | None:
     return token.strip() or None
 
 
+# La comparación en tiempo constante evita filtrar el token por el
+# tiempo de respuesta.
 def _matches(token: str | None, expected: str) -> bool:
     if not token or not expected:
         return False
@@ -45,6 +47,8 @@ def require_extension_ingest(authorization: str | None = Header(default=None)) -
         raise _unauthorized()
 
 
+# La escritura de configuración acepta el token de administración o el
+# de ingesta de la extensión, sin conceder acceso a otras operaciones.
 def require_write_token(authorization: str | None = Header(default=None)) -> None:
     if not settings.auth_required:
         return

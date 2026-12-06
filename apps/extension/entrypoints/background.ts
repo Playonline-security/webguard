@@ -42,11 +42,15 @@ const TAB_PREFIX = 'wgTab:'
 const FRAME_PREFIX = 'wgFrame:'
 const MAX_FORMS = 50
 const MAX_FRAME_FORMS = 100
+// Navegaciones y estados se serializan por pestaña para evitar carreras
+// entre eventos que llegan casi al mismo tiempo.
 const pendingNavigations = new Map<number, string>()
 const navigationQueues = new Map<number, Promise<void>>()
 const stateQueues = new Map<number, Promise<unknown>>()
 
 let installationIdCache: string | null = null
+// Las operaciones asíncronas capturan esta revisión y descartan su
+// resultado si la protección cambió mientras esperaban.
 let protectionRevision = 0
 
 function markProtectionChange(): number {
@@ -70,6 +74,8 @@ function pickBoolean(value: unknown): boolean | undefined {
   return typeof value === 'boolean' ? value : undefined
 }
 
+// El content script solo envía señales estructurales; aquí se revalidan
+// tipos y tamaños para que un mensaje manipulado no altere el análisis.
 function parseForms(value: unknown): FormInput[] {
   if (!Array.isArray(value)) return []
   return value.slice(0, MAX_FORMS).flatMap((item) => {
@@ -197,6 +203,8 @@ async function storeFrameForms(
   await sessionSet(`${FRAME_PREFIX}${tabId}:${frameId}`, record)
 }
 
+// Los formularios de iframes se resuelven contra la URL del frame para
+// que una acción relativa no se interprete en el dominio principal.
 async function getFrameForms(
   tabId: number,
   currentUrl?: string
@@ -294,6 +302,8 @@ async function loadContext(): Promise<{ local: LocalConfig; engine: EngineConfig
   return { local, engine }
 }
 
+// El estado se actualiza en serie por pestaña; una revisión anterior
+// nunca debe reemplazar el resultado más reciente de una navegación.
 async function recordResult(
   tabId: number,
   url: string,
@@ -337,6 +347,8 @@ async function recordResultInner(
   if (expectedUrl && current && current.url !== expectedUrl) return null
   const installation = await getInstallation()
   if (isStaleRevision(revision)) return null
+  // La misma navegación reutiliza el evento y sube su revisión; una
+  // navegación nueva recibe un identificador distinto.
   const samePage = current?.url === url
   const eventId = samePage ? current.eventId : crypto.randomUUID()
   const eventRevision = samePage ? current.revision : 1
@@ -394,7 +406,7 @@ async function sendPageResult(
       effectiveBlock: state.effectiveBlock,
     })
   } catch {
-    // La pestana puede no tener content script activo.
+    // La pestaña puede no tener content script activo.
   }
 }
 
@@ -589,10 +601,12 @@ async function handleMainNavigationInner(details: {
         effectiveBlock: 'none',
       })
     } catch {
-      // La pestana puede no tener content script activo.
+      // La pestaña puede no tener content script activo.
     }
     return
   }
+  // La autorización vale solo para la URL y la navegación autorizadas;
+  // se consume al continuar y no se reutiliza en visitas posteriores.
   const auth = await getAuth(details.tabId)
   if (isStaleRevision(revision)) return
   if (auth) {
@@ -617,6 +631,8 @@ async function handleMainNavigationInner(details: {
   }
 
   let result = evaluate({ url: details.url, stage: 'url' }, engine)
+  // Los hosts de prueba permiten forzar advertencia o bloqueo sin alterar
+  // el motor ni depender de la puntuación del fixture.
   const forced =
     url.hostname === local.urlBlockHost ||
     url.searchParams.get('wgblock') === '1'
@@ -677,6 +693,8 @@ async function handleMainNavigationInner(details: {
     await clearNav(navigationId)
     return
   }
+  // La navegación se sustituye antes de que el documento original llegue
+  // a mostrarse; por eso el bloqueo de navegación no necesita el DOM.
   const page = result.action === 'warn' ? 'warning.html' : 'blocked.html'
   const target = browser.runtime.getURL(
     `/${page}?navigationId=${navigationId}`
@@ -736,6 +754,8 @@ async function reevaluateFrameForms(
     { url: targetUrl, forms: allForms, stage: 'dom' },
     engine
   )
+  // Una autorización temporal mantiene la navegación permitida mientras
+  // la reevaluación no detecte un bloqueo.
   if (current?.authorized && result.action !== 'block') {
     result = { ...result, action: 'allow', actionReason: 'Autorizacion temporal' }
     if (frameId === 0) await sendPageResult(tabId, current, result)
@@ -852,6 +872,8 @@ export default defineBackground(() => {
       if (isStaleRevision(revision) || !local.protectionEnabled) return
       const state = await getTabState(details.tabId)
       if (isStaleRevision(revision)) return
+      // Si el usuario aceptó una advertencia y el DOM eleva el riesgo a
+      // bloqueo, se reemplaza la página de advertencia por la de bloqueo.
       if (
         details.url.includes('/warning.html') &&
         state?.result.action === 'block'
@@ -898,6 +920,8 @@ export default defineBackground(() => {
           return tabSnapshot(await getTabState(tabId))
         }
         case 'SET_PROTECTION': {
+          // Cambiar la protección invalida autorizaciones y resultados
+          // pendientes que se calcularon con el estado anterior.
           const enabled = pickBoolean(msg.enabled) ?? true
           const revision = markProtectionChange()
           const local = await saveLocalConfig({ protectionEnabled: enabled })
@@ -1035,6 +1059,8 @@ export default defineBackground(() => {
               return { ok: false, reason: String(error) }
             }
           }
+          // La autorización se guarda en session storage, no en storage.local,
+          // para que no sobreviva al cierre de la sesión del navegador.
           await setAuth(nav.tabId, {
             navigationId: nav.navigationId,
             url: nav.url,

@@ -77,6 +77,8 @@ export function buildEventPayload(
   }
 }
 
+// La fecha y la revisión cambian aunque la detección sea equivalente;
+// por eso no se comparan para decidir si hay un cambio real.
 export function sameDetection(
   left: EventPayload,
   right: EventPayload

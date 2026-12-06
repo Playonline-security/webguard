@@ -10,6 +10,8 @@ const isTop = window.top === window
 let userAccepted = false
 let overlayFontsLoaded = false
 
+// El documento permanece oculto hasta que llega el veredicto; así no se
+// muestra contenido sensible antes de que la protección pueda actuar.
 const DOCUMENT_STYLE_PROPERTIES = ['visibility', 'background-color'] as const
 type DocumentStyleProperty = (typeof DOCUMENT_STYLE_PROPERTIES)[number]
 type SavedDocumentStyle = { value: string; priority: string } | null
@@ -71,6 +73,8 @@ function isGuardedNavigation(): boolean {
   }
 }
 
+// Solo se restauran las propiedades que modificó WebGuard, respetando
+// prioridades y valores previos del sitio.
 function snapshotDocumentStyles(root: HTMLElement): void {
   if (savedDocumentStyles) return
   savedDocumentStyles = {
@@ -120,6 +124,7 @@ function findPasswordField(): HTMLInputElement | null {
   return document.querySelector<HTMLInputElement>('input[type="password"]')
 }
 
+// Se usan atributos y nombres de campo, nunca los valores introducidos.
 function inputSignals(input: HTMLInputElement): {
   credential: boolean
   autocomplete: boolean
@@ -147,6 +152,7 @@ function inputSignals(input: HTMLInputElement): {
   }
 }
 
+// Se recogen únicamente características estructurales del formulario.
 function collectForms(): FormInput[] {
   return Array.from(document.forms)
     .slice(0, 50)
@@ -928,6 +934,8 @@ export default defineContentScript({
       return typeof enabled === 'boolean' ? enabled : null
     }
 
+    // En iframes solo se observan formularios; el overlay y el bloqueo visual
+    // se aplican en el frame principal.
     if (!isTop) {
       let paused = false
       let lastSignature = ''
@@ -986,7 +994,7 @@ export default defineContentScript({
           const stored = await browser.storage.local.get('wgConfig')
           paused = storedProtection(stored.wgConfig) === false
         } catch {
-          // Sin configuracion local seguimos con proteccion activa.
+          // Sin configuración local seguimos con protección activa.
         }
         if (!paused) {
           if (document.readyState === 'loading') {
@@ -1079,6 +1087,8 @@ export default defineContentScript({
       sendForms()
     }
 
+    // Los formularios pueden aparecer o cambiar después de la carga; el
+    // observer vuelve a enviar la firma solo cuando cambia algo relevante.
     const startObserver = (): void => {
       if (paused || observer) return
       observer = new MutationObserver(() => {
@@ -1170,6 +1180,8 @@ export default defineContentScript({
       startProtection()
     }
 
+    // Si el service worker no responde, el documento se revela para no dejar
+    // la pestaña bloqueada indefinidamente.
     hideDocument()
     revealTimer = setTimeout(() => {
       revealTimer = null

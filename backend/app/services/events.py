@@ -7,6 +7,8 @@ from sqlalchemy.orm import Session
 from ..models import Event
 from ..schemas import EventIn, EventOut
 
+# Estos campos identifican la ocurrencia original; una revisión posterior
+# no puede cambiar la instalación, la fecha ni el navegador.
 IMMUTABLE_FIELDS = ("installation_id", "occurred_at", "browser")
 MUTABLE_FIELDS = (
     "domain",
@@ -83,6 +85,9 @@ def _payload_content(payload: EventIn) -> tuple:
     )
 
 
+# El bloqueo por fila serializa revisiones concurrentes del mismo evento.
+# La revisión más alta gana; si el contenido de la misma revisión difiere,
+# se rechaza para no sobrescribir un resultado ya persistido.
 def apply_event(
     session: Session, payload: EventIn
 ) -> tuple[str, Event | None, str | None]:

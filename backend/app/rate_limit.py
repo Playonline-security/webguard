@@ -7,6 +7,8 @@ from fastapi import HTTPException, Request
 from .config import settings
 
 
+# El límite es local al proceso; con varias instancias cada una mantiene
+# su propia ventana y no se comparte el estado.
 class SlidingWindowLimiter:
     def __init__(self) -> None:
         self._hits: dict[str, deque[float]] = defaultdict(deque)

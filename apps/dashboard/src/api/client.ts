@@ -17,6 +17,8 @@ export const API_BASE_URL = (RAW_BASE_URL || 'http://localhost:8000').replace(/\
 
 const ADMIN_TOKEN_KEY = 'webguard.adminToken'
 
+// El token de administración se guarda solo en sessionStorage; no se
+// incluye en el bundle ni en el repositorio.
 export function readAdminToken(): string {
   try {
     return sessionStorage.getItem(ADMIN_TOKEN_KEY) ?? ''
@@ -75,6 +77,7 @@ function isWriteRequest(init: RequestInit): boolean {
   return method !== 'GET' && method !== 'HEAD'
 }
 
+// El timeout evita que una petición colgada bloquee la interfaz.
 async function fetchWithTimeout(
   path: string,
   init: RequestInit,
@@ -115,6 +118,8 @@ export async function request<T>(
   try {
     let token = write ? readAdminToken() : ''
     let response = await fetchWithTimeout(path, init, token, timeoutMs)
+    // El token se solicita únicamente al modificar configuración y no se
+    // reutiliza para lecturas públicas.
     if (write && response.status === 401) {
       const entered = window.prompt(
         'Introduce el token de administración para modificar la configuración.'

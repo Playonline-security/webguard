@@ -81,6 +81,8 @@ class EventIn(ApiModel):
             raise ValueError("domain must be normalized")
         return value
 
+    # La URL reducida debe coincidir con un origen autorizado y no puede
+    # incluir credenciales, query ni fragmento.
     @field_validator("reduced_url")
     @classmethod
     def valid_reduced_url(cls, value: str) -> str:
@@ -98,6 +100,8 @@ class EventIn(ApiModel):
             raise ValueError("occurredAt must include timezone")
         return value.astimezone(timezone.utc)
 
+    # Estas validaciones impiden que un cliente envíe métricas incoherentes
+    # con la puntuación o con las condiciones críticas.
     @model_validator(mode="after")
     def coherent(self) -> "EventIn":
         codes = [item.code for item in self.indicators]

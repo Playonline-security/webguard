@@ -22,6 +22,8 @@ def bump_version(session: Session) -> Settings:
     return row
 
 
+# El reinicio conserva la fila de configuración y sube la versión para
+# que las extensiones detecten el cambio.
 def reset_defaults(session: Session) -> Settings:
     row = get_settings_row(session)
     row.protection_enabled = DEFAULT_SETTINGS["protection_enabled"]

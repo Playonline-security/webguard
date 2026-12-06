@@ -53,6 +53,8 @@ class Settings(BaseSettings):
     max_sync_batch: int = Field(default=50, ge=1, le=100)
     max_export_rows: int = Field(default=50000, ge=1, le=100000)
 
+    # Render entrega la URL con el esquema antiguo; se normaliza para que
+    # SQLAlchemy use el driver psycopg.
     @field_validator("database_url")
     @classmethod
     def normalize_database_url(cls, value: str) -> str:
@@ -66,6 +68,7 @@ class Settings(BaseSettings):
     def cors_origin_list(self) -> list[str]:
         return [item.strip() for item in self.cors_origins.split(",") if item.strip()]
 
+    # La lista blanca de orígenes se aplica al validar eventos entrantes.
     @property
     def authorized_origin_list(self) -> set[str]:
         return {

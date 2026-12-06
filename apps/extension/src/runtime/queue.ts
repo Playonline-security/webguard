@@ -11,11 +11,14 @@ import {
 import { recordDiag } from './diag'
 import type { EventPayload, PendingEvent } from './types'
 
+// La cola tiene un límite para no crecer indefinidamente si la API
+// permanece inaccesible.
 const QUEUE_KEY = 'wgEventQueue'
 const MAX_QUEUE = 500
 const BATCH_SIZE = 50
 const MAX_BACKOFF_MS = 300_000
 
+// Evita que dos flush simultáneos envíen el mismo lote.
 let syncing = false
 
 export async function getQueue(): Promise<PendingEvent[]> {
@@ -29,6 +32,7 @@ async function saveQueue(queue: PendingEvent[]): Promise<void> {
   await browser.storage.local.set({ [QUEUE_KEY]: queue })
 }
 
+// La revisión distingue actualizaciones del mismo evento de un duplicado.
 function eventKey(payload: EventPayload): string {
   return `${payload.id}:${payload.revision}`
 }
@@ -65,6 +69,8 @@ export async function enqueueEvent(
   })
 }
 
+// El backoff se aplica solo a los eventos del lote fallido, sin retrasar
+// los que todavía no se habían intentado.
 async function markFailure(batch: PendingEvent[]): Promise<void> {
   const queue = await getQueue()
   const now = Date.now()
@@ -114,6 +120,8 @@ export async function flushQueue(force = false): Promise<FlushSummary> {
         }
       )
       if (!response.ok) {
+        // Un lote rechazado por validación no se reintenta: sus eventos
+        // nunca podrán persistirse con el formato actual.
         if (response.status === 413 || response.status === 422) {
           const keys = new Set(batch.map((item) => eventKey(item.payload)))
           const remaining = queue.filter(
@@ -142,6 +150,8 @@ export async function flushQueue(force = false): Promise<FlushSummary> {
       await saveQueue(remaining)
       await setApiOnline(true)
       await setLastSync(Date.now())
+      // Si el backoff ya venció para otros eventos, se continúa sin esperar
+      // al siguiente alarm.
       if (remaining.some((item) => item.nextAttemptAt <= Date.now())) {
         setTimeout(() => void flushQueue(), 250)
       }

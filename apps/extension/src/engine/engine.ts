@@ -77,6 +77,8 @@ export function evaluate(
   }
   const analyzedAt = input.now ?? new Date().toISOString()
   const stage = input.stage ?? 'url'
+  // La protección desactivada devuelve una evaluación neutra; así la UI
+  // puede seguir mostrando estado sin ejecutar reglas.
   if (!config.protectionEnabled) {
     return {
       domain: context.hostnameAscii,
@@ -96,6 +98,8 @@ export function evaluate(
       actionReason: 'Proteccion desactivada',
     }
   }
+  // Solo las reglas habilitadas suman al máximo posible; esto mantiene
+  // coherente el porcentaje mostrado aunque se desactive un indicador.
   const ruleMap = new Map(config.rules.map((rule) => [rule.code, rule]))
   const enabledWeights: Record<string, number> = {}
   let maxPossibleScore = 0
@@ -148,6 +152,8 @@ export function evaluate(
   const ordinaryRisk = score === 0 ? 'none' : band(score, config.sensitivity)
   const riskLevel: RiskLevel =
     criticalConditions.length > 0 ? 'critical' : ordinaryRisk
+  // Precedencia: bloqueo explícito, condición crítica, excepción y, por
+  // último, el nivel de riesgo calculado por puntuación.
   let action: ProtectionAction
   let actionReason: string
   if (listMatch === 'blocklist') {
