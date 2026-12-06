@@ -4,14 +4,47 @@ WebGuard es una solución académica de protección frente a amenazas de navegac
 
 > **Alcance académico.** No es un producto comercial ni sustituye soluciones profesionales de seguridad. La detección se basa en heurísticas sobre URL, estructura de página, formularios y listas de dominios.
 
-## Demo pública
+## Acceso a WebGuard
 
-- Centro de control: <https://playonline-security.github.io/webguard/>
-- Prototipo interactivo: <https://playonline-security.github.io/webguard/prototype/>
-- API: <https://webguard-api-hw8o.onrender.com>
-- Estado de la API: <https://webguard-api-hw8o.onrender.com/api/health>
+| Recurso | Descripción |
+| --- | --- |
+| [Centro de control](https://playonline-security.github.io/webguard/) | Consulta de métricas, historial, reglas y configuración |
+| [Extensión para Chrome](https://github.com/Playonline-security/webguard/releases) | Paquete distribuible de la versión 0.2.0, disponible al publicar la release |
+| [Prototipo interactivo](https://playonline-security.github.io/webguard/prototype/) | Diseño original de la experiencia de usuario |
+| [Manual de usuario](docs/manuals/manual-usuario.md) | Instalación y funcionamiento |
+| [Validación final](docs/validation/final-validation.md) | Resultados y limitaciones de las pruebas |
 
-La API usa el plan gratuito de Render y puede tardar unos segundos en responder tras un periodo de inactividad. El token administrativo no se publica: el dashboard lo solicita al realizar una escritura. El token de ingesta de la extensión se entrega por un canal privado y se configura en la página de opciones.
+El centro de control público permite consultar datos de laboratorio sin credenciales. Las operaciones de escritura requieren autorización. La API utiliza el plan gratuito de Render y puede tardar en responder después de un periodo de inactividad.
+
+## Funcionalidades
+
+- Evaluación local de URL y estructura de formularios mediante nueve indicadores heurísticos y condiciones críticas.
+- Clasificación del riesgo, advertencias y bloqueo del contenido según el resultado.
+- Autorización temporal de navegaciones advertidas y gestión de listas de dominios.
+- Protección local con configuración almacenada para periodos sin conexión.
+- Registro y sincronización de eventos de escenarios autorizados.
+- Centro de control con métricas, historial, detalle de eventos y administración de reglas.
+
+## Instalación de la extensión
+
+1. Descarga el ZIP desde [GitHub Releases](https://github.com/Playonline-security/webguard/releases) cuando esté disponible y descomprímelo.
+2. Abre `chrome://extensions` en Chrome de escritorio (120 o superior).
+3. Activa **Modo de desarrollador** y selecciona **Cargar descomprimida**.
+4. Selecciona la carpeta que contiene `manifest.json` y fija la extensión en la barra de herramientas.
+
+La compilación distribuible incluye las direcciones de producción. La protección local no requiere token; la sincronización de eventos autorizados con la instancia protegida sí lo requiere. Consulta el [manual de usuario](docs/manuals/manual-usuario.md) para conocer las opciones de conexión.
+
+## Resultados de validación
+
+| Indicador | Resultado en laboratorio |
+| --- | ---: |
+| Escenarios correctos | 20/20 |
+| Detección de casos sospechosos | 10/10 |
+| Falsos positivos | 0/10 |
+| Bloqueos de riesgo alto o crítico | 9/9 |
+| Criterios de aceptación | 9 cumplidos, 1 parcial |
+
+Los resultados corresponden a las pruebas controladas reportadas en el [informe de validación](docs/validation/final-validation.md), no a una medición de eficacia en Internet. La cobertura de Firefox queda pendiente.
 
 ## Componentes
 
@@ -53,7 +86,7 @@ El prototipo interactivo vive en la rama `prototype`. No forma parte del árbol 
 - PostgreSQL para el backend.
 - Chrome de escritorio para la extensión.
 
-## Instalación
+## Instalación del entorno de desarrollo
 
 ```bash
 npm ci
@@ -82,7 +115,7 @@ npm run build -w @webguard/extension
 
 El resultado queda en `apps/extension/.output/chrome-mv3` y se carga desde `chrome://extensions` con el modo de desarrollador activado.
 
-La URL de la API, la URL del centro de control y el token de ingesta se configuran desde la página de opciones de la extensión. El token se guarda solo en el almacenamiento local del navegador.
+La compilación anterior utiliza los valores de producción. Para ejecutar el laboratorio local, configura explícitamente la API en `http://localhost:8000` y el centro de control en `http://localhost:5173`, sin tokens de producción. La URL de la API, la URL del centro de control y el token de ingesta se configuran desde la página de opciones de la extensión. El token se guarda solo en el almacenamiento local del navegador.
 
 ## Configuración
 
@@ -111,9 +144,13 @@ npm run test -w @webguard/dashboard
 cd backend && uv run pytest -q && cd ..
 ```
 
-Las pruebas de aceptación y el laboratorio de escenarios están en `tests/`. Consulta `docs/mvp/local-validation-environment.md` y `docs/mvp/manual-validation-guide.md`.
+Las pruebas de aceptación y el laboratorio de escenarios están en `tests/`. Consulta la [guía del entorno local](docs/mvp/local-validation-environment.md) y la [guía de validación manual](docs/mvp/manual-validation-guide.md).
 
 ## Publicación
+
+- [API REST](https://webguard-api-hw8o.onrender.com)
+- [Swagger UI](https://webguard-api-hw8o.onrender.com/docs)
+- [Estado de la API](https://webguard-api-hw8o.onrender.com/api/health)
 
 GitHub Pages publica dos aplicaciones:
 
@@ -142,12 +179,16 @@ La API está desplegada en Render con PostgreSQL en Neon mediante `render.yaml` 
 - La detección es heurística y puede producir falsos positivos o falsos negativos.
 - El bloqueo evita la visualización e interacción, pero no garantiza que no exista una solicitud de red previa.
 - No se usan servicios externos de reputación, inteligencia artificial ni análisis avanzado de tráfico.
-- No se recopilan credenciales ni datos personales.
+- No se leen valores de formularios ni cookies. La navegación ordinaria se analiza localmente; solo los escenarios autorizados se registran y sincronizan. La reducción de URL no garantiza anonimización absoluta.
 - El proyecto no incluye autenticación empresarial, alta disponibilidad ni soporte comercial.
 - La autorización usa tokens estáticos compartidos: no hay cuentas, roles, rotación automática ni revocación individual. El token administrativo se guarda en `sessionStorage` y el de ingesta en el almacenamiento local de la extensión; ambos se distribuyen por canal privado.
 
-## Estado
+## Versiones
 
-MVP funcional con extensión, API, base de datos, centro de control y pruebas automatizadas. La rama `prototype` conserva el prototipo visual original para fines académicos.
+La entrega consolidada se identifica como `v1.0.0-mvp`; la versión interna de la extensión es `0.2.0`. La rama `prototype` conserva el prototipo visual original. Consulta las [notas de la versión](docs/validation/release-notes-v1.0.0-mvp.md) y el [historial de publicaciones](https://github.com/Playonline-security/webguard/releases).
 
-El cierre documental `v1.0.0-mvp` incluye el manual de usuario, el manual técnico y la validación final. El paquete de la extensión se compila con `npm run build -w @webguard/extension`; la compilación de producción usa por defecto la API y el centro de control publicados, mientras que el modo de desarrollo conserva las URL locales. Las URL siguen siendo editables desde la página de opciones. La aprobación de la fase documental, la publicación del paquete y la creación de etiquetas o releases quedan pendientes de autorización expresa.
+## Equipo del proyecto
+
+Jonathan Uzcátegui González · Yeimy Nohemí Lozano Amaya · Jhonatan Alexander Becerra Duitama · Euclides Segundo Pérez Fernández
+
+Ingeniería de Software — Corporación Universitaria Iberoamericana, 2026.
