@@ -3,10 +3,10 @@
 **Versión del documento:** 1.0.0-mvp  
 **Fecha:** 5 de diciembre de 2026  
 **Repositorio público:** `https://github.com/Playonline-security/webguard`  
-**Commit de referencia:** `cbc2e40eb14a330c23271cc8770775176b14a6cc`  
-**Estado:** cierre documental del MVP. La aprobación de P9, la publicación del paquete y la creación de etiquetas o releases quedan pendientes de autorización expresa.
+**Referencia del centro de control evaluado:** `cbc2e40eb14a330c23271cc8770775176b14a6cc`  
+**Referencia del paquete distribuible:** `20d2df1b9c70c3e1696ae5bf2376b715f65cd5b0`
 
-Este documento consolida la evidencia de validación disponible al cierre. No ejecuta pruebas nuevas ni modifica código, configuración, base de datos, criterios de aceptación o evidencia previa. La validación funcional se apoya en la ejecución P7 y en la evidencia de presentación P8; la comprobación de la instancia desplegada se realizó en modo lectura.
+Este informe reúne los resultados de las pruebas funcionales del MVP, las comprobaciones del entorno desplegado y la preparación del paquete distribuible. La matriz de aceptación corresponde a P7; P8 aporta evidencia complementaria de presentación del centro de control. Las comprobaciones de empaquetado no equivalen a una nueva ejecución de las pruebas de aceptación.
 
 ## 1. Resumen ejecutivo
 
@@ -25,7 +25,6 @@ Este documento consolida la evidencia de validación disponible al cierre. No ej
 | Build de extensión | Correcto; 18 archivos, 526 435 bytes |
 | API desplegada | Operativa; 183 registros consultables |
 | Documentación de usuario y técnica | Completada en esta fase |
-| Aprobación de P9 y publicación | Pendientes |
 
 **Conclusión:** el MVP es funcional y la documentación de cierre está completa. La evidencia respalda una entrega académica y una revisión técnica, no una certificación de seguridad ni una garantía de producción.
 
@@ -50,7 +49,7 @@ Este documento consolida la evidencia de validación disponible al cierre. No ej
 - Alta disponibilidad, escalado horizontal o soporte comercial.
 - Servicios externos de reputación o inteligencia artificial.
 - Pruebas de penetración o auditoría formal de seguridad.
-- Nuevas pruebas de aceptación durante P9.
+- Evaluación de eficacia en condiciones reales de navegación.
 
 ### 2.3 Regla de uso de la evidencia
 
@@ -58,13 +57,13 @@ La evidencia P8 se utiliza para demostrar que el centro de control puede present
 
 ## 3. Matriz de aceptación
 
-La matriz proviene de `docs/mvp/pc2-review/acceptance-matrix.md` y de la ejecución P7. PC2 conserva su estado histórico **no aprobado** en el paquete de revisión; la aprobación de P8 fue indicada por el responsable del proyecto y no se reescribe en los documentos históricos.
+La matriz conserva los diez criterios definidos en la formulación académica y recoge los resultados reportados de P7. La revisión inicial PC2 presentó observaciones que motivaron correcciones posteriores; su estado inicial no debe confundirse con el cierre posterior de esa revisión. Los resultados corresponden al entorno controlado y a las versiones evaluadas, no a una nueva ejecución sobre el paquete distribuible.
 
 | Criterio | Exigencia | Resultado | Estado |
 | --- | --- | --- | --- |
-| CA1 | Instalación y ejecución en Chrome; Firefox parcial | Chrome cumple dentro del alcance actualizado; Firefox excluido | **Parcial** |
-| CA2 | Al menos 8/10 sospechosos con `warn` o `block` | 10/10 | **Cumple** |
-| CA3 | Como máximo 1/10 legítimos con `warn` o `block` | 0/10 falsos positivos | **Cumple** |
+| CA1 | Instalación y ejecución en las últimas versiones de escritorio de Chrome y Firefox, sin errores críticos | Chrome cumple dentro del alcance actualizado; Firefox excluido | **Parcial** |
+| CA2 | Detectar al menos el 80 % de los casos sospechosos mediante alerta o bloqueo | 10/10 | **Cumple** |
+| CA3 | Alertar o bloquear como máximo el 10 % de los casos legítimos | 0/10 falsos positivos | **Cumple** |
 | CA4 | Bloquear alto o crítico y mostrar mensaje | 9/9 | **Cumple** |
 | CA5 | Mostrar indicadores en aviso o bloqueo | 10/10 | **Cumple** |
 | CA6 | Persistir dominio, URL, ruta, score, riesgo, indicadores, fecha, acción y navegador | 20/20 | **Cumple** |
@@ -77,7 +76,7 @@ La matriz proviene de `docs/mvp/pc2-review/acceptance-matrix.md` y de la ejecuci
 
 - La matriz de 20 casos se ejecutó en Chromium headless.
 - La instalación manual y la ejecución en Chrome estable en Windows se verificaron previamente con CL01, CS01 y CS02.
-- Esas comprobaciones manuales son anteriores al build corregido de la revisión PC2; no se presentan como validación manual del build final.
+- Las comprobaciones manuales previas no se presentan como validación manual del paquete distribuible final.
 - Firefox fue excluido por decisión de alcance.
 - El intento automatizado con Chrome estable por CDP no activó el service worker ni el content script; no se usa como evidencia de CA1.
 
@@ -142,11 +141,11 @@ La matriz proviene de `docs/mvp/pc2-review/acceptance-matrix.md` y de la ejecuci
 La instancia desplegada contiene **183 registros** de eventos:
 
 - 100 registros de la primera tanda P8.
-- 83 registros de la segunda tanda, que incluyen 78 identificadores únicos y revisiones.
+- 83 registros adicionales de la segunda tanda.
 - 20 dominios distintos.
 - Fechas de presentación ajustadas entre el 3 y el 5 de diciembre de 2026.
 
-Los datos P8 combinan los marcadores de instalación `p8-presentation-20261205-webguard-01` y `p8-presentation-20261205-webguard-02`. No representan tres días de uso real ni se usan para medir eficacia.
+Los datos proceden de ejecuciones controladas de laboratorio y se prepararon para comprobar la representación de métricas y gráficos. Su alcance se establece en el apartado 2.3.
 
 ### 5.2 Distribución consultada
 
@@ -191,10 +190,8 @@ Los gráficos se generaron a partir de los datos P8 para verificar la representa
 
 ### 5.4 Observaciones de P8
 
-- La segunda tanda produjo 78 identificadores únicos y revisiones sobre eventos existentes; la API devolvió un total de 83 registros para esa tanda.
 - Una repetición de CS08 en la segunda tanda no generó un evento nuevo (`eventDelta: 0`). No afectó la carga de presentación.
 - En CS09, la evaluación final quedó en `block`, `critical`, `stage: dom`, con `effectiveBlock: dom` y `authorized: true`. El backend persistió la revisión final como bloqueo crítico. La combinación de bloqueo final con autorización previa es una limitación observada de coherencia temporal; no se corrigió en el cierre documental.
-- Las fechas de presentación son un ajuste exclusivo de presentación; la fecha real de ejecución se conserva en los artefactos de P8.
 
 ## 6. Comprobación de la instancia desplegada
 
@@ -250,27 +247,16 @@ El cambio se limita a los valores por defecto de compilación; la lógica de det
 | CA1 parcial por exclusión de Firefox | Cobertura académica incompleta respecto del criterio original | Documentado; no se amplió el alcance |
 | Bloqueo DOM no impide la recepción del documento | La solicitud de red puede haberse completado | Documentado como límite del enfoque |
 | Preferencias de alertas y notificaciones no consumidas por la extensión | La interfaz permite guardarlas, pero no alteran el comportamiento en `0.2.0` | Documentado; no se corrigió en P9 |
-| URL de API local por defecto en el build | Requiere configuración posterior a la instalación | Documentado; no se modificó código |
+| Compilación de producción utilizada en el laboratorio local | Una instalación nueva apunta inicialmente a los servicios desplegados | Configurar explícitamente las URL locales siguiendo la guía del entorno |
 | Catálogo TLD del código y del backend no coincide | El comportamiento depende de la configuración remota | Documentado; no se modificó |
 | CS09 con `authorized: true` tras bloqueo final | Posible incoherencia temporal del contexto de pestaña | Documentado como limitación observada |
 | Capturas de interfaz provenientes de PC2/P7 | No son capturas nuevas de P9 | Se identifican por procedencia; no se presentan como capturas de P8 |
 | Sin capturas dedicadas de offline y recuperación | La evidencia es JSON y logs | Documentado; no se fabricaron capturas |
-| PC2 no aprobado en el paquete histórico | El estado documental previo no cambia | Se conserva; P8 fue indicado como aprobado por el responsable |
 | Tokens estáticos compartidos | Sin cuentas, roles ni revocación individual | Documentado como alcance académico |
 
-## 9. Criterio de cierre
+## 9. Alcance de la entrega
 
-La documentación de cierre se considera completa cuando:
-
-- Existen el manual de usuario y el manual técnico en `docs/manuals/`.
-- Existen las capturas y diagramas referenciados.
-- `README.md` y `docs/README.md` enlazan la documentación definitiva.
-- Existe el paquete de la extensión y su verificación de integridad.
-- Existe el paquete de revisión fuera del repositorio.
-- No se modificó código, configuración, base de datos ni evidencia de aceptación.
-- No se publicó el paquete ni se crearon etiquetas o releases.
-
-La aprobación de P9 y la publicación son decisiones posteriores del responsable del proyecto.
+La entrega comprende el código fuente, la extensión compilada, el centro de control desplegado, la documentación de usuario y técnica y las guías de reproducción del laboratorio. La integridad del paquete se identifica mediante el SHA-256 del apartado 7. La preparación final incluyó el cambio de direcciones predeterminadas de producción y comentarios explicativos en el código. Se reportaron comprobaciones satisfactorias de TypeScript, Oxlint, compilación de Python y build de la extensión, sin repetir la matriz completa de aceptación.
 
 ## 10. Reproducción de comprobaciones
 
@@ -292,16 +278,11 @@ curl -fsS 'https://webguard-api-hw8o.onrender.com/api/dashboard?period=30d'
 
 Las consultas son de solo lectura. No ejecutes escrituras sobre la instancia desplegada sin autorización.
 
-## 11. Aprobaciones
+## 11. Conclusiones
 
-| Elemento | Estado |
-| --- | --- |
-| P7 | Ejecutado y documentado |
-| PC2 | No aprobado en el paquete histórico |
-| P8 | Aprobado según indicación del responsable del proyecto |
-| P9 | Documentación preparada; aprobación pendiente |
-| Publicación del paquete | Pendiente de autorización |
-| Etiqueta o release `v1.0.0-mvp` | Pendiente de autorización |
+En el entorno controlado, WebGuard alcanzó una detección del 100 % de los diez escenarios sospechosos y no generó alertas ni bloqueos en los diez escenarios legítimos. Los resultados superan los umbrales establecidos para CA2 y CA3, sin que ello permita extrapolar esas tasas a sitios reales. La matriz reporta nueve criterios cumplidos y uno parcial, debido a la exclusión de Firefox.
+
+La evidencia de persistencia, sincronización y consulta respalda la integración de los componentes del MVP. Las limitaciones del bloqueo heurístico, la configuración y la cobertura de navegadores delimitan el alcance de la entrega académica. El paquete distribuible cuenta con comprobaciones de compilación e integridad, pero no con una nueva ejecución integral de la matriz de aceptación.
 
 ---
 
