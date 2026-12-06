@@ -9,11 +9,24 @@ Este directorio reúne los documentos académicos originales y la documentación
 
 Los archivos PDF se conservan sin modificaciones.
 
+## Manuales
+
+- [Manual de usuario](manuals/manual-usuario.md)
+- [Manual técnico](manuals/manual-tecnico.md)
+
+Los manuales incluyen capturas de referencia y diagramas Mermaid renderizables en GitHub.
+
 ## Documentación del MVP
 
 - [Especificación técnica del MVP](mvp/specification.md)
 - [Entorno local de validación](mvp/local-validation-environment.md)
 - [Guía de validación manual](mvp/manual-validation-guide.md)
+
+## Validación
+
+- [Validación final del MVP](validation/final-validation.md)
+- [Notas de la versión v1.0.0-mvp](validation/release-notes-v1.0.0-mvp.md)
+- [Gráficos de la validación](validation/assets/)
 
 ## Otros recursos
 
@@ -23,4 +36,4 @@ Los archivos PDF se conservan sin modificaciones.
 - [API](../backend/)
 - [Pruebas de aceptación](../tests/acceptance/)
 
-La documentación de usuario y la documentación técnica de mantenimiento se elaborarán y aprobarán en una fase posterior. No se incluyen enlaces a documentos que todavía no existen.
+La documentación de usuario y la documentación técnica de mantenimiento forman parte del cierre documental del MVP. La aprobación de la fase, la publicación del paquete y la creación de etiquetas o releases quedan pendientes de autorización expresa.

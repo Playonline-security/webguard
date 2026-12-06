@@ -127,6 +127,10 @@ La API está desplegada en Render con PostgreSQL en Neon mediante `render.yaml` 
 ## Documentación
 
 - [Documentación académica](docs/academic/)
+- [Manual de usuario](docs/manuals/manual-usuario.md)
+- [Manual técnico](docs/manuals/manual-tecnico.md)
+- [Validación final del MVP](docs/validation/final-validation.md)
+- [Notas de la versión v1.0.0-mvp](docs/validation/release-notes-v1.0.0-mvp.md)
 - [Especificación del MVP](docs/mvp/specification.md)
 - [Entorno local de validación](docs/mvp/local-validation-environment.md)
 - [Guía de validación manual](docs/mvp/manual-validation-guide.md)
@@ -145,3 +149,5 @@ La API está desplegada en Render con PostgreSQL en Neon mediante `render.yaml` 
 ## Estado
 
 MVP funcional con extensión, API, base de datos, centro de control y pruebas automatizadas. La rama `prototype` conserva el prototipo visual original para fines académicos.
+
+El cierre documental `v1.0.0-mvp` incluye el manual de usuario, el manual técnico y la validación final. El paquete de la extensión se compila con `npm run build -w @webguard/extension`; la compilación de producción usa por defecto la API y el centro de control publicados, mientras que el modo de desarrollo conserva las URL locales. Las URL siguen siendo editables desde la página de opciones. La aprobación de la fase documental, la publicación del paquete y la creación de etiquetas o releases quedan pendientes de autorización expresa.
