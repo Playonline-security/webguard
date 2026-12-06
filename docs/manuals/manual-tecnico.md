@@ -3,7 +3,6 @@
 **Versión del documento:** 1.0.0-mvp  
 **Versión del producto:** extensión `0.2.0`, paquete `v1.0.0-mvp`  
 **Fecha:** 5 de diciembre de 2026  
-**Estado:** documentación técnica de cierre del MVP  
 **Audiencia:** desarrollo, mantenimiento, operación académica y revisión técnica
 
 Este manual describe la arquitectura, los componentes, los flujos, la configuración, el despliegue y las limitaciones de WebGuard. La fuente funcional completa sigue siendo la [especificación del MVP](../mvp/specification.md).
@@ -42,7 +41,7 @@ El flujo general es:
 1. La extensión evalúa la URL y, cuando está disponible, los formularios de la página.
 2. El motor local calcula una puntuación, un nivel de riesgo y una acción.
 3. La extensión aplica `allow`, `warn` o `block`.
-4. El evento se envía a la API o se guarda en una cola local si la API no está disponible.
+4. Si la navegación pertenece a un escenario autorizado, el evento se incorpora a la cola local y se sincroniza con la API. Las demás navegaciones se evalúan localmente.
 5. El centro de control consulta los eventos y la configuración desde la API.
 
 La autenticación se basa en tokens estáticos compartidos. Las lecturas del centro de control son públicas; las escrituras administrativas y la ingesta de eventos requieren token cuando `AUTH_REQUIRED=true`.
@@ -54,7 +53,7 @@ flowchart LR
   U[Usuario] --> CH[Chrome de escritorio]
   CH --> EX[Extensión WebGuard MV3]
   EX -->|GET /api/configuration| API[API FastAPI]
-  EX -->|POST /api/events y /sync| API
+  EX -->|POST /api/events/sync - eventos autorizados| API
   EX -->|warning.html y blocked.html| UI[Páginas internas]
   EX -->|declarativeNetRequest| DNR[Reglas de red]
   DC[Centro de control React] -->|GET y escrituras autenticadas| API
@@ -113,7 +112,7 @@ webguard/
 | Documentación de cierre | `1.0.0-mvp` |
 | API (`FastAPI`) | `0.2.0-mvp-dev` |
 
-El manifest de Chrome usa `0.2.0`, una versión numérica válida para extensiones. El nombre `v1.0.0-mvp` identifica el paquete documental y de revisión, no cambia el manifest ni la versión interna del código.
+El manifest de Chrome usa `0.2.0`, una versión numérica válida para extensiones. La etiqueta `v1.0.0-mvp` identifica la entrega consolidada del proyecto, sin cambiar el manifest ni las versiones internas de sus componentes.
 
 ## 4. Extensión de Chrome
 
@@ -205,13 +204,17 @@ La autorización se invalida si cambia la revisión de protección o el contexto
 
 ### 4.7 Cola y sincronización
 
-Los eventos se envían a `POST /api/events`. Si el envío falla, se guardan en una cola local con intentos y fecha de próximo reintento. La alarma `wg-sync` ejecuta `flushQueue()` cada minuto. El estado del popup muestra el tamaño de la cola y la última sincronización.
+La extensión verifica el origen autorizado antes de incorporar un evento a `wgEventQueue` en `browser.storage.local`. La cola admite hasta 500 entradas; al superar ese límite se descartan las más antiguas. El envío se realiza mediante `POST /api/events/sync`, en lotes de hasta 50 eventos. La alarma `wg-sync` ejecuta `flushQueue()` cada minuto y también se intenta sincronizar al encolar un evento.
+
+Las solicitudes tienen un timeout de 5 segundos. Ante fallos de conexión o respuestas no satisfactorias, se incrementa el número de intentos y se aplica una espera exponencial de hasta 300 segundos. Los lotes rechazados con HTTP 413 o 422 se retiran y se registra un diagnóstico. Una respuesta satisfactoria retira el lote enviado y registra los rechazos individuales que informe la API.
 
 La API aplica idempotencia por `id` y `revision`:
 
 - Si el evento no existe, se crea.
 - Si llega una revisión mayor, se actualiza el mismo evento.
-- Si llega una revisión igual o menor, se considera duplicado o se rechaza según corresponda.
+- Si llega la misma revisión con contenido idéntico, se considera duplicado; si difiere, se rechaza por conflicto.
+- Si llega una revisión inferior, se rechaza por obsoleta.
+- La instalación, la fecha original y el navegador son campos inmutables. Las actualizaciones concurrentes se serializan mediante bloqueo de fila en PostgreSQL.
 
 Esto permite que una misma navegación pase de `warn` a `block` sin crear un evento duplicado.
 
@@ -276,7 +279,9 @@ flowchart TD
   C -->|warn| E[Advertencia]
   C -->|block| F[Bloquear]
   D --> G[Content script recolecta formularios]
-  E --> G
+  E --> K{Usuario autoriza}
+  K -->|Sí| G
+  K -->|No| L[Volver atrás]
   G --> H[Reevaluación con IND09]
   H --> I{Resultado final}
   I -->|warn| E
@@ -311,6 +316,8 @@ La etapa `url` evalúa IND01 a IND08. La etapa `dom` añade IND09 y puede elevar
 
 Los parámetros de `/api/dashboard` aceptan `period=24h|7d|30d`. Los de `/api/events` aceptan `page`, `pageSize`, `search`, `riskLevel`, `action`, `installationId`, `dateFrom`, `dateTo`, `sortBy` y `sortOrder`.
 
+La API dispone de documentación interactiva en [Swagger UI](https://webguard-api-hw8o.onrender.com/docs), [ReDoc](https://webguard-api-hw8o.onrender.com/redoc) y el [esquema OpenAPI](https://webguard-api-hw8o.onrender.com/openapi.json).
+
 ### 6.2 Autenticación
 
 `backend/app/auth.py` implementa tres dependencias:
@@ -343,8 +350,8 @@ La lista de orígenes autorizados para eventos se controla con `AUTHORIZED_ORIGI
 | Límite | Valor |
 | --- | --- |
 | Cuerpo máximo de escritura | 1 MiB |
-| Lote máximo de sincronización | 50 eventos |
-| Eventos por solicitud de sincronización | 100 |
+| Lote de sincronización de la extensión | 50 eventos |
+| Límite configurable de la API por lote | 50 por defecto, máximo configurable de 100 |
 | Filas máximas de exportación | 50 000 |
 | Lecturas por minuto | 120 por cliente |
 | Escrituras de eventos | 120 por minuto |
@@ -386,6 +393,8 @@ erDiagram
     bool enabled
     int weight
     jsonb parameters
+    datetime created_at
+    datetime updated_at
   }
   SETTINGS {
     int id PK
@@ -393,14 +402,18 @@ erDiagram
     string sensitivity
     jsonb preferences
     int version
+    datetime updated_at
   }
   DOMAIN_LISTS {
     uuid id PK
     string domain
     string list_type
     bool include_subdomains
+    datetime created_at
   }
 ```
+
+Las cuatro tablas no tienen claves foráneas entre sí. Cada evento conserva los indicadores, pesos y versión de configuración correspondientes a su evaluación, de modo que los cambios posteriores de reglas no alteran el resultado histórico.
 
 ### 7.1 Restricciones relevantes
 
@@ -438,7 +451,7 @@ El dashboard no compila secretos. El token administrativo se introduce en tiempo
 
 ### 8.3 Configuración y preferencias
 
-La pantalla de configuración guarda protección, sensibilidad y preferencias en `/api/settings`. La extensión consume protección y sensibilidad, además de reglas y listas desde `/api/configuration`. Las preferencias de alertas, notificaciones, análisis de pestañas, estado en la barra y estadísticas locales se persisten, pero la versión `0.2.0` de la extensión no las utiliza para alterar su comportamiento. Esta brecha está documentada en la validación final y no se corrigió durante el cierre documental.
+La pantalla de configuración guarda protección, sensibilidad y preferencias en `/api/settings`. La extensión consume protección y sensibilidad, además de reglas y listas desde `/api/configuration`. Las preferencias de alertas, notificaciones, análisis de pestañas, estado en la barra y estadísticas locales se persisten, pero la versión `0.2.0` de la extensión no las utiliza para alterar su comportamiento. Esta es una limitación funcional de la versión actual. La pantalla de reglas permite activar o desactivar indicadores, pero no editar sus pesos; la API admite cambios de peso y parámetros.
 
 ## 9. Flujos principales
 
@@ -464,9 +477,14 @@ sequenceDiagram
   else Acción block
     E->>C: Abre blocked.html o aplica DNR/DOM
   end
-  E->>A: POST /api/events
-  A->>D: Inserta o actualiza el evento
-  A-->>E: Resultado de la operación
+  alt Origen autorizado
+    E->>E: Persiste evento en cola local
+    E->>A: POST /api/events/sync
+    A->>D: Inserta o actualiza el evento
+    A-->>E: Resultado por evento
+  else Navegación ordinaria
+    E->>E: Conserva evaluación local sin registro central
+  end
 ```
 
 ### 9.2 Advertencia y continuación
@@ -494,14 +512,15 @@ sequenceDiagram
   participant E as Extensión
   participant Q as Cola local
   participant A as API
-  E->>A: POST /api/events
+  E->>Q: Guarda evento autorizado
+  E->>A: POST /api/events/sync
   A--xE: Error de red o timeout
-  E->>Q: Guarda evento con intentos y próximo reintento
+  E->>Q: Actualiza intentos y próximo reintento
   Note over E,Q: Alarma cada minuto
   E->>Q: flushQueue()
   Q->>A: Reintenta el envío
   A-->>E: created, updated o duplicate
-  E->>Q: Elimina el evento confirmado
+  E->>Q: Retira lote procesado
 ```
 
 El reintento es idempotente por `id` y `revision`. La cola no sustituye el análisis local; solo difiere la sincronización.
@@ -583,9 +602,9 @@ npm run build
 
 El build de la extensión deja el resultado en `apps/extension/.output/chrome-mv3`.
 
-### 11.3 Paquete para revisión
+### 11.3 Paquete distribuible
 
-El paquete de la extensión se genera comprimiendo el contenido de `apps/extension/.output/chrome-mv3` de forma que `manifest.json` quede en la raíz del ZIP. El paquete no se publica en Chrome Web Store ni en GitHub Releases durante el cierre.
+El paquete de la extensión se genera comprimiendo el contenido de `apps/extension/.output/chrome-mv3` de forma que `manifest.json` quede en la raíz del ZIP. El paquete se distribuye mediante [GitHub Releases](https://github.com/Playonline-security/webguard/releases/tag/v1.0.0-mvp), no mediante Chrome Web Store.
 
 El tamaño del directorio compilado es de 526 435 bytes y contiene 18 archivos. El paquete `dist/WebGuard-MVP-0.2.0-chrome.zip` ocupa 246 801 bytes. Su SHA-256 es:
 
@@ -622,6 +641,8 @@ La matriz de aceptación de 20 casos se ejecutó en Chromium headless:
 | CA8 | 3/3 subpruebas de listas correctas |
 | CA9 | 22 + 46 + 15 pruebas |
 | CA10 | Flujo completo correcto |
+
+Los resultados corresponden a las ejecuciones de aceptación previas a la preparación del paquete distribuible. No constituyen una nueva ejecución de la matriz sobre el paquete de producción.
 
 CA1 se mantiene como parcial porque el criterio académico original incluía Chrome y Firefox, y Firefox quedó fuera del alcance. Chrome cumple dentro del alcance actualizado.
 
@@ -675,9 +696,15 @@ scripts/mvp/stop.sh
 
 El script de inicio compila la extensión, inicia el laboratorio HTTP/HTTPS, el backend con PostgreSQL local y el dashboard de Vite. El script de parada detiene los procesos registrados y el PostgreSQL local.
 
+Para reproducir el entorno desde una copia nueva, instala las dependencias del apartado 11 y sigue la [guía del entorno local](../mvp/local-validation-environment.md). En Windows con WSL2, utiliza `scripts/mvp/chrome-windows.ps1` desde PowerShell con la ruta absoluta del repositorio. Carga la extensión en el perfil dedicado.
+
+**Importante:** `start.sh` ejecuta el build de producción. Antes de navegar por los escenarios, abre las opciones de la extensión y establece la API en `http://localhost:8000` y el centro de control en `http://localhost:5173`. Borra cualquier token de producción y guarda. Comprueba que `/api/health` identifica la base local `webguard_manual`. No utilices la instancia remota para las pruebas locales.
+
+Los escenarios y resultados esperados están en la [guía de validación manual](../mvp/manual-validation-guide.md). Detén el entorno manual antes de ejecutar las pruebas de aceptación automatizadas, que utilizan una base independiente.
+
 ### 13.3 Sincronización
 
-Si los eventos no aparecen en el dashboard:
+Si los eventos de un escenario autorizado no aparecen en el dashboard:
 
 1. Comprobar `/api/health`.
 2. Revisar la URL y el token en las opciones de la extensión.
@@ -714,6 +741,8 @@ No ejecutes un reset sobre datos de producción sin autorización.
 - El catálogo TLD por defecto del código y el catálogo sembrado por el backend no coinciden; en producción prevalece el catálogo remoto.
 - En la observación CS09 de P8, el DOM actualizó el resultado a bloqueo crítico y el backend persistió la revisión final, pero el contexto de la pestaña conservó `authorized: true` después de una continuación previa. Es una limitación observada de coherencia temporal; no se corrigió durante el cierre documental.
 - El proyecto no incluye alta disponibilidad, soporte comercial ni análisis avanzado de tráfico.
+- La sincronización se restringe a orígenes de laboratorio autorizados; no constituye un historial general de navegación. La sanitización de URL reduce la exposición de datos sensibles, sin garantizar anonimización absoluta.
+- Los rechazos de sincronización y el desbordamiento de la cola pueden ocasionar pérdida de registros pendientes.
 
 ## 15. Referencias
 
