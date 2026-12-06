@@ -3,10 +3,9 @@
 **Versión del documento:** 1.0.0-mvp  
 **Producto documentado:** extensión de Chrome y centro de control de WebGuard  
 **Fecha:** 5 de diciembre de 2026  
-**Estado:** documentación de cierre del MVP  
 **Alcance:** Chrome de escritorio 120 o superior. Firefox queda fuera de esta versión.
 
-WebGuard es una solución académica de protección durante la navegación web. Analiza señales de riesgo en la URL y en los formularios de una página, permite el acceso, muestra una advertencia o bloquea la navegación. Los eventos se registran en una API y pueden consultarse desde un centro de control.
+WebGuard es una solución académica de protección durante la navegación web. Analiza señales de riesgo en la URL y en los formularios de una página, permite el acceso, muestra una advertencia o bloquea la navegación. Los eventos de los escenarios autorizados pueden sincronizarse con la API y consultarse desde el centro de control.
 
 > Este manual describe el comportamiento real de la versión `0.2.0` del producto, empaquetada para el cierre como `v1.0.0-mvp`. No es un producto comercial y no sustituye soluciones profesionales de seguridad.
 
@@ -25,7 +24,9 @@ WebGuard es una solución académica de protección durante la navegación web. 
 11. [Copiar un informe de bloqueo](#11-copiar-un-informe-de-bloqueo)
 12. [Problemas frecuentes](#12-problemas-frecuentes)
 13. [Privacidad, límites y alcance](#13-privacidad-límites-y-alcance)
-14. [Glosario](#14-glosario)
+14. [Funcionamiento sin conexión](#14-funcionamiento-sin-conexión)
+15. [Actualización y desinstalación](#15-actualización-y-desinstalación)
+16. [Glosario](#16-glosario)
 
 ## 1. Qué necesitas para usar WebGuard
 
@@ -33,10 +34,8 @@ Para utilizar la extensión necesitas:
 
 - Un equipo de escritorio con Google Chrome 120 o superior.
 - La carpeta compilada de la extensión, o el paquete ZIP preparado para el cierre del MVP.
-- Acceso a una API de WebGuard en funcionamiento.
-- La URL del centro de control.
-- El token de ingesta de la extensión, si la API se ejecuta con autenticación obligatoria.
-- El token administrativo, si vas a modificar configuración desde el centro de control.
+
+La protección local no requiere token. La conexión permite consultar el centro de control y actualizar la configuración remota. El token de ingesta se requiere para enviar eventos autorizados a la instancia protegida; el administrativo, para gestionar su configuración.
 
 La instancia académica publicada utiliza estos servicios:
 
@@ -53,24 +52,37 @@ La API usa el plan gratuito de Render y puede tardar unos segundos en responder 
 
 La extensión se instala en Chrome desde una carpeta desempaquetada. El paquete del cierre no se publica en Chrome Web Store ni se distribuye como extensión firmada.
 
-1. Descomprime el paquete `WebGuard-MVP-0.2.0-chrome.zip` en una carpeta local. Debe quedar visible un archivo `manifest.json` en la raíz de esa carpeta.
+1. Descarga la extensión desde [GitHub Releases](https://github.com/Playonline-security/webguard/releases/tag/v1.0.0-mvp). Descomprime el paquete `WebGuard-MVP-0.2.0-chrome.zip` en una carpeta local. Debe quedar visible un archivo `manifest.json` en la raíz de esa carpeta.
 2. Abre Chrome y escribe `chrome://extensions` en la barra de direcciones.
+
+   ![Administración de extensiones](assets/usuario/11-chrome-extensiones.png)
+
 3. Activa **Modo de desarrollador**.
 4. Pulsa **Cargar descomprimida** y selecciona la carpeta que contiene `manifest.json`.
+
+   ![Modo desarrollador y carga descomprimida](assets/usuario/12-modo-desarrollador-cargar-descomprimida.png)
+
 5. Verifica que la extensión **WebGuard MVP** aparezca activa.
+
+   ![WebGuard instalado](assets/usuario/13-extension-instalada.png)
+
 6. Fija el icono de WebGuard en la barra de herramientas para acceder al popup con facilidad.
 
 Si Chrome muestra un error al cargar la carpeta, comprueba que seleccionaste la carpeta correcta y que el archivo `manifest.json` está en su raíz. La extensión requiere Chrome 120 o superior.
 
 ## 3. Configurar la conexión
 
-Después de instalar la extensión, configura la API, el centro de control y el token de ingesta.
+La compilación distribuible incluye las direcciones de producción. No necesitas cambiarlas para comenzar a utilizar la protección local. Si administras otra instancia o dispones de autorización para sincronizar eventos, puedes ajustar la conexión:
 
 1. Abre el popup de WebGuard y pulsa el acceso a **Ajustes**, o abre las opciones de la extensión desde `chrome://extensions`.
 2. En **URL de la API**, escribe la dirección base de la API, por ejemplo `https://webguard-api-hw8o.onrender.com`.
 3. En **URL del centro de control**, escribe `https://playonline-security.github.io/webguard/`.
-4. En **Token de la extensión**, pega el token de ingesta entregado por el responsable del despliegue.
+4. Solo si dispones de autorización, introduce el token de ingesta entregado por el responsable del despliegue.
 5. Pulsa **Guardar**. La extensión guarda la configuración en el almacenamiento local del navegador y solicita una comprobación remota.
+
+![Opciones de conexión](assets/usuario/14-opciones-produccion.png)
+
+*Opciones con las direcciones de producción. Las capturas de instalación y opciones corresponden a Chromium.*
 
 ![Popup inicial de WebGuard](assets/usuario/01-popup-inicial.png)
 
@@ -78,7 +90,7 @@ Después de instalar la extensión, configura la API, el centro de control y el 
 
 La compilación de producción ya apunta a la API y al centro de control indicados arriba. Si usas otra instancia, puedes ajustar ambas URL desde las opciones. El token de ingesta no se compila y debe configurarse aparte. El laboratorio local conserva `http://localhost:8000` y `http://localhost:5173` en modo de desarrollo.
 
-Si la API exige autenticación, el token de ingesta es obligatorio. Sin él, la extensión puede analizar la navegación localmente, pero la API rechazará el envío de eventos. La extensión mantiene los eventos pendientes en una cola local y reintenta el envío cuando la conexión se recupera.
+El token de ingesta es obligatorio únicamente para enviar eventos a una API que exige autorización. La detección local sigue disponible sin él. La cola de sincronización se limita a eventos de escenarios autorizados.
 
 ## 4. Interpretar el popup
 
@@ -90,7 +102,7 @@ El popup resume el estado de la pestaña activa y de la conexión con la API.
 | Sitio permitido | No se detectaron señales suficientes para advertir o bloquear. | Puedes continuar. La ausencia de alertas no garantiza que el sitio sea seguro. |
 | Advertencia | Se detectó riesgo medio. La página requiere confirmación. | Revisa el dominio y los motivos antes de continuar. |
 | Bloqueo | Se detectó riesgo alto o crítico, o una regla de bloqueo. | No continúes. Revisa el evento en el centro de control. |
-| Protección pausada | La protección está desactivada. No se analizan páginas nuevas. | Reactívala desde el popup o desde el centro de control. |
+| Protección pausada | La protección está desactivada. No se analizan páginas nuevas. | Reactiva la protección local desde el popup y comprueba que la protección global esté habilitada. |
 
 ### 4.1 Sitio permitido
 
@@ -130,7 +142,7 @@ WebGuard evalúa la URL al iniciar la navegación y vuelve a evaluar cuando dete
 
 ### 5.1 Navegación permitida
 
-La página se carga normalmente y el evento queda registrado si la API está disponible. Si la API no responde, el evento se guarda en la cola local y se sincroniza más tarde.
+La página se carga normalmente. Solo las navegaciones de escenarios autorizados pueden generar registros persistentes y sincronizarse con la API. Las navegaciones personales ordinarias se analizan localmente sin incorporarse al historial central.
 
 ### 5.2 Página de advertencia
 
@@ -181,7 +193,7 @@ El resumen muestra:
 - Eventos recientes.
 - Gráfico de actividad por hora o por día.
 
-Puedes cambiar el periodo entre **24 h**, **7 días** y **30 días**. El resumen se calcula sobre los eventos registrados en la API, no sobre datos locales del navegador.
+Puedes cambiar el periodo entre **24 h**, **7 días** y **30 días**. El periodo inicial es de 30 días. Las ventanas son móviles: un evento puede dejar de aparecer en el resumen sin desaparecer del historial. El resumen se calcula sobre los eventos registrados en la API. La instancia pública contiene datos de laboratorio preparados para presentación.
 
 ### 6.1 Acceso y token administrativo
 
@@ -216,7 +228,7 @@ La sección **Configuración** permite activar o pausar la protección y ajustar
 
 ### 8.1 Protección
 
-El interruptor de protección activa o pausa el análisis. Al pausarla, la extensión deja de analizar páginas nuevas y no muestra advertencias ni bloqueos. Los eventos existentes no se eliminan.
+El interruptor del centro de control modifica la protección global. La pausa del popup corresponde a la instalación local. Ambas deben estar habilitadas para que funcione la protección. Al pausarla, la extensión deja de analizar páginas nuevas y no muestra advertencias ni bloqueos. Los eventos existentes no se eliminan.
 
 ### 8.2 Sensibilidad
 
@@ -252,7 +264,7 @@ La sección **Reglas** muestra los indicadores del motor. Cada regla tiene un c�
 | IND08 | Unicode sospechoso | 3 |
 | IND09 | Formulario no confiable | 3 |
 
-Puedes activar o desactivar una regla y ajustar su peso entre 1 y 3. Los cambios afectan a la puntuación y a las decisiones posteriores. Las condiciones críticas no son reglas independientes: se derivan de combinaciones de indicadores y siempre producen riesgo crítico y bloqueo.
+Puedes activar o desactivar una regla mediante su interruptor, con autorización administrativa. La interfaz muestra los pesos asignados, pero no permite editarlos. Los cambios afectan a la puntuación y a las decisiones posteriores. Las condiciones críticas no son reglas independientes: se derivan de combinaciones de indicadores y siempre producen riesgo crítico y bloqueo.
 
 El máximo posible es la suma de los pesos de las reglas activas. Con la configuración inicial, el máximo es 16.
 
@@ -280,7 +292,7 @@ Si el navegador no permite escribir en el portapapeles, el informe se muestra en
 | Problema | Causa probable | Solución |
 | --- | --- | --- |
 | El popup indica que no puede conectar con la API. | URL incorrecta, API inactiva o token ausente. | Revisa la URL en Ajustes, espera a que Render despierte y comprueba el token. |
-| Los eventos no aparecen en el centro de control. | La extensión está en cola local o la API rechazó el envío. | Abre el popup, pulsa sincronizar y revisa el estado de la cola. |
+| Los eventos no aparecen en el centro de control. | Navegación fuera del laboratorio autorizado, interrupción de conexión o falta de autorización. | Comprueba el alcance de sincronización. Si el escenario está autorizado, revisa la conexión y el token. |
 | Una página legítima muestra advertencia. | La heurística detectó señales compatibles con riesgo. | Revisa los indicadores y considera añadir el dominio a la allowlist si es confiable. |
 | Un sitio crítico no se puede autorizar. | Las condiciones críticas siempre bloquean. | No continúes. Revisa el evento y consulta con el responsable del entorno. |
 | El centro de control no guarda cambios. | Token administrativo ausente o incorrecto. | Introduce el token cuando el navegador lo solicite. |
@@ -289,7 +301,7 @@ Si el navegador no permite escribir en el portapapeles, el informe se muestra en
 
 ## 13. Privacidad, límites y alcance
 
-- WebGuard no recopila contraseñas ni datos personales. Analiza la URL y la estructura de los formularios.
+- WebGuard analiza la URL y la estructura de los formularios sin leer los valores introducidos, contraseñas ni cookies. La reducción de URL disminuye la exposición de información sensible, pero no garantiza anonimización absoluta.
 - Los eventos incluyen dominio, URL saneada, ruta, puntuación, indicadores y decisión. No incluyen el contenido de los campos.
 - La detección es heurística y puede producir falsos positivos y falsos negativos.
 - El bloqueo evita la visualización e interacción, pero no garantiza que no exista una solicitud de red previa.
@@ -298,7 +310,17 @@ Si el navegador no permite escribir en el portapapeles, el informe se muestra en
 - La extensión está dirigida a Chrome de escritorio. Firefox queda fuera de esta versión.
 - El proyecto es académico y no incluye alta disponibilidad, soporte comercial ni garantías de seguridad.
 
-## 14. Glosario
+## 14. Funcionamiento sin conexión
+
+Si la API deja de responder, WebGuard continúa evaluando páginas compatibles con la última configuración válida almacenada localmente o con sus valores iniciales. Los eventos autorizados pendientes se conservan para su sincronización posterior. El centro de control requiere conexión para consultar datos actualizados.
+
+## 15. Actualización y desinstalación
+
+Para actualizar WebGuard, descarga el nuevo paquete desde [GitHub Releases](https://github.com/Playonline-security/webguard/releases), extrae sus archivos y sustituye el contenido de la carpeta instalada. En `chrome://extensions`, pulsa **Recargar** en la tarjeta de WebGuard y comprueba las opciones y el estado de protección.
+
+Para desinstalarlo, abre `chrome://extensions`, localiza WebGuard y pulsa **Quitar**. Esto no elimina los registros previamente sincronizados con la API.
+
+## 16. Glosario
 
 | Término | Definición |
 | --- | --- |
